@@ -42,7 +42,7 @@ Navigation : onglets de feuille en bas de l'écran sur bureau (SheetTabs) ; barr
 - Gestion des lignes (catégories) dans chaque groupe :
   - « Ajouter une ligne » en fin de groupe : nom, couleur proposée (modifiable), puis prévu du mois ;
   - menu contextuel (ContextMenu) sur une ligne : renommer, changer la couleur, monter, descendre, archiver ;
-  - une ligne archivée disparaît du budget mais reste dans l'historique, avec le badge « Archivée » ; elle peut être désarchivée ;
+  - une ligne archivée disparaît du budget (son prévu ne compte plus) mais reste dans l'historique, avec le badge « Archivée » ; elle peut être désarchivée. Exception : si elle a des opérations dans le mois affiché, elle reste visible avec le badge « Archivée », pour que les totaux réels tombent juste ;
   - les quatre groupes (Revenus, Dépenses fixes, Dépenses variables, Épargne et investissements) sont fixes.
 
 ### Saisie rapide
