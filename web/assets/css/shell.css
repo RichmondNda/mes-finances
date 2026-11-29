@@ -11,3 +11,6 @@
 
 /* Les onglets et la BottomNav passent au-dessus des cellules collantes de la grille (z-index 1 à 3). */
 .foot { z-index: 10; }
+
+/* Emplacement des actions de la feuille dans la barre du haut. */
+.topbar-actions { display: contents; }

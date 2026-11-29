@@ -29,6 +29,15 @@ let loading: Promise<void> | null = null
 let unsubscribers: (() => Promise<void>)[] = []
 
 export type NewTransaction = Pick<TransactionRecord, 'category' | 'date' | 'amount' | 'label' | 'note' | 'source'>
+export type NewCategory = Pick<CategoryRecord, 'group' | 'name' | 'color' | 'order'>
+export type CategoryChanges = Partial<Pick<CategoryRecord, 'name' | 'color' | 'order' | 'archived'>>
+
+/** Écritures de prévus, envoyées en un seul lot (tout ou rien). */
+export interface BudgetWrites {
+  create?: { category: string, month: string, amount: number }[]
+  update?: { id: string, amount: number }[]
+  delete?: string[]
+}
 
 export function useFinance() {
   const pb = usePocketBase()
@@ -128,10 +137,53 @@ export function useFinance() {
     for (const r of results) apply('transactions', 'create', r.body as TransactionRecord)
   }
 
+  /** Prévus : créations, modifications et suppressions en un seul lot. */
+  async function writeBudgets(w: BudgetWrites) {
+    const batch = pb.createBatch()
+    for (const b of w.create ?? []) batch.collection('budgets').create({ ...b, user: userId() })
+    for (const b of w.update ?? []) batch.collection('budgets').update(b.id, { amount: b.amount })
+    for (const id of w.delete ?? []) batch.collection('budgets').delete(id)
+    const results = await batch.send()
+    const written = results.map((r) => r.body as BudgetRecord | null).filter((r): r is BudgetRecord => !!r && 'id' in r)
+    for (const r of written) apply('budgets', 'update', r)
+    for (const id of w.delete ?? []) {
+      const b = state.value.budgets.find((x) => x.id === id)
+      if (b) apply('budgets', 'delete', b)
+    }
+    return written
+  }
+
+  async function createCategory(data: NewCategory) {
+    const rec = await pb.collection('categories').create({ ...data, archived: false, goal: 0, user: userId() })
+    apply('categories', 'create', rec)
+    return rec
+  }
+
+  /** Modifie une ou plusieurs lignes en un seul lot (renommage, couleur, ordre, archivage). */
+  async function updateCategories(changes: { id: string, data: CategoryChanges }[]) {
+    if (!changes.length) return []
+    const batch = pb.createBatch()
+    for (const c of changes) batch.collection('categories').update(c.id, c.data)
+    const results = await batch.send()
+    const recs = results.map((r) => r.body as CategoryRecord)
+    for (const r of recs) apply('categories', 'update', r)
+    return recs
+  }
+
+  async function deleteCategory(id: string) {
+    await pb.collection('categories').delete(id)
+    const c = state.value.categories.find((x) => x.id === id)
+    if (c) apply('categories', 'delete', c)
+  }
+
   return {
     state,
     load,
     reset,
+    writeBudgets,
+    createCategory,
+    updateCategories,
+    deleteCategory,
     createTransaction,
     updateTransaction,
     deleteTransactions,

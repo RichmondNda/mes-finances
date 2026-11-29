@@ -48,6 +48,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
       <span class="appname">Mes Finances</span>
       <MonthPicker v-if="showMonth" :label="label" :next-disabled="!canNext" @prev="prev" @next="next" />
       <span class="spacer" />
+      <!-- Actions propres à la feuille (Budget : « Copier sur décembre »). -->
+      <div id="topbar-actions" class="topbar-actions" />
       <NuxtLink class="mf-btn mf-btn--secondary linkbtn" to="/import">Importer</NuxtLink>
       <button type="button" class="mf-btn mf-btn--primary" @click="openQuickAdd">
         <AppIcon name="plus" />Ajouter une opération

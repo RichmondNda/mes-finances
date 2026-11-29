@@ -51,6 +51,11 @@ export function useUndo() {
 
   /** Confirme une action et propose de l'annuler. */
   function done(text: string, undo: () => Promise<void>, undoneText = 'Action annulée.') {
+    success(text, { label: 'Annuler', run: remember(undo, undoneText) })
+  }
+
+  /** Rend une action annulable par Ctrl Z, sans notification (modification d'une cellule). */
+  function remember(undo: () => Promise<void>, undoneText = 'Action annulée.') {
     const run = async () => {
       if (lastUndo !== run) return
       lastUndo = null
@@ -63,11 +68,12 @@ export function useUndo() {
       }
     }
     lastUndo = run
-    success(text, { label: 'Annuler', run })
+    return run
   }
 
   return {
     done,
+    remember,
     undoLast: () => lastUndo?.(),
     canUndo: () => lastUndo !== null,
   }

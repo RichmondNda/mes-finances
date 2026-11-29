@@ -44,7 +44,7 @@ test.describe('bureau, 1440 px', () => {
     await expect(page).toHaveURL(/\/budget\?mois=2026-10$/)
     await expect(tabs.locator('[aria-current="page"]')).toHaveText('Budget')
     await expect(month).toHaveText('Octobre 2026')
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Budget')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Budget · octobre 2026')
 
     for (const [name, path] of [['Opérations', '/operations'], ['Épargne', '/epargne'], ['Historique', '/historique'], ['Accueil', '/']] as const) {
       await tabs.getByRole('link', { name }).click()
