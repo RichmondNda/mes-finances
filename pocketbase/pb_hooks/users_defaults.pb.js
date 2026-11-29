@@ -10,5 +10,7 @@ onRecordCreate((e) => {
   // Un seuil à 0 € reste possible ensuite, par une modification (ce hook ne s'applique qu'à la création).
   if (!r.getInt("comfort_threshold")) r.set("comfort_threshold", 10000)
   if (!r.getString("theme")) r.set("theme", "system")
+  // Objectif de taux d'épargne : 30 %. Même règle que le seuil : 0 à la création reçoit le défaut.
+  if (!r.getInt("saving_rate_goal")) r.set("saving_rate_goal", 30)
   e.next()
 }, "users")

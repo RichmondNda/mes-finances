@@ -21,6 +21,8 @@ export interface UserRecord extends RecordModel {
   /** Centimes. */
   comfort_threshold: number
   theme: ThemePreference
+  /** Objectif de taux d'épargne, en pour cent (0 à 100). */
+  saving_rate_goal: number
 }
 
 export interface CategoryGroupRecord extends Owned {

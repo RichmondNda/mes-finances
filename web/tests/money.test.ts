@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { formatEur, isZeroAmount, parseEur } from '../utils/money'
+import { formatEur, formatPct, isZeroAmount, parseEur } from '../utils/money'
 
 const NBSP = ' '
 const MINUS = '−'
+const N = NBSP
+const M = MINUS
 
 describe('formatEur', () => {
   it('formate au format français avec espaces insécables', () => {
@@ -55,6 +57,41 @@ describe('formatEur', () => {
   it('arrondit au centime une valeur calculée non entière (moyenne)', () => {
     expect(formatEur(1234.5)).toBe(`12,35${NBSP}€`)
     expect(formatEur(-1234.5)).toBe(`${MINUS}12,35${NBSP}€`)
+  })
+})
+
+describe('formatEur, arrondi à l’euro et sans unité', () => {
+  it('arrondit à l’euro le plus proche (étiquettes du graphique)', () => {
+    expect(formatEur(27693, { whole: true })).toBe(`277${N}€`)
+    expect(formatEur(10000, { whole: true })).toBe(`100${N}€`)
+    expect(formatEur(-12_345_650, { whole: true })).toBe(`${M}123${N}457${N}€`)
+    expect(formatEur(-40, { whole: true })).toBe(`0${N}€`)
+  })
+  it('omet « € » sur demande (barre de formule, graduations)', () => {
+    expect(formatEur(251300, { unit: false })).toBe(`2${N}513,00`)
+    expect(formatEur(100000, { whole: true, unit: false })).toBe(`1${N}000`)
+    expect(formatEur(-5430, { unit: false })).toBe(`${M}54,30`)
+  })
+})
+
+describe('formatPct', () => {
+  it('écrit un rapport en pourcentage à une décimale', () => {
+    expect(formatPct(85000 / 251300)).toBe(`33,8${N}%`)
+    expect(formatPct(0.3)).toBe(`30,0${N}%`)
+    expect(formatPct(0)).toBe(`0,0${N}%`)
+  })
+  it('signe les variations avec + et le vrai signe moins', () => {
+    expect(formatPct((138607 - 165405) / 165405, { signed: true })).toBe(`${M}16,2${N}%`)
+    expect(formatPct(0.016, { signed: true })).toBe(`+1,6${N}%`)
+    expect(formatPct(0.0001, { signed: true })).toBe(`0,0${N}%`)
+  })
+  it('accepte un nombre de décimales', () => {
+    expect(formatPct(0.92, { decimals: 0 })).toBe(`92${N}%`)
+    expect(formatPct(12.5, { decimals: 0 })).toBe(`1${N}250${N}%`)
+  })
+  it('laisse vide une valeur absente ou infinie', () => {
+    expect(formatPct(null)).toBe('')
+    expect(formatPct(Infinity)).toBe('')
   })
 })
 

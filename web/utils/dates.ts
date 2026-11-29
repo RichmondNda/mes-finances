@@ -83,6 +83,11 @@ export function monthLabel(month: MonthKey): string {
   return `${name[0]!.toUpperCase()}${name.slice(1)} ${y}`
 }
 
+/** Mois abrégé en minuscules (axes de graphique, « vs oct. ») : « oct. », « mai ». */
+export function monthNameShort(month: MonthKey): string {
+  return MONTH_SHORT[parseMonth(month).m - 1]!.toLowerCase()
+}
+
 /** Mois abrégé (mobile, en-têtes de colonnes) : « Nov. 2026 ». */
 export function monthLabelShort(month: MonthKey): string {
   const { y, m } = parseMonth(month)

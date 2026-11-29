@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addMonths, dateDay, isMonthKey, monthBounds, monthOfDate, rolling12, toPbDate } from '../utils/dates'
+import { addMonths, dateDay, isMonthKey, monthBounds, monthNameShort, monthOfDate, rolling12, toPbDate } from '../utils/dates'
 
 describe('isMonthKey', () => {
   it('accepte AAAA-MM et rien d’autre', () => {
@@ -86,5 +86,13 @@ describe('libellés de mois', () => {
     const { todayKey } = await import('../utils/dates')
     expect(todayKey(new Date(2026, 10, 29, 23, 59))).toBe('2026-11-29')
     expect(todayKey(new Date(2026, 0, 1, 0, 0))).toBe('2026-01-01')
+  })
+})
+
+describe('monthNameShort', () => {
+  it('abrège le mois en minuscules, comme sur les axes', () => {
+    expect(monthNameShort('2026-10')).toBe('oct.')
+    expect(monthNameShort('2026-05')).toBe('mai')
+    expect(monthNameShort('2025-12')).toBe('déc.')
   })
 })

@@ -11,6 +11,10 @@ export interface FormatEurOptions {
   signed?: boolean
   /** Négatifs entre parenthèses, sans signe : « (54,30 €) » (Historique, exports). */
   accounting?: boolean
+  /** Arrondi à l'euro, sans centimes : « 277 € » (étiquettes de graphique). */
+  whole?: boolean
+  /** Sans « € » : « 2 513,00 » (barre de formule, graduations). */
+  unit?: boolean
 }
 
 /** Arrondi au centime, symétrique (comme Intl) : −12,345 → −12,35, comme 12,345 → 12,35. */
@@ -30,15 +34,37 @@ function isAbsent(cents: number | null | undefined): cents is null | undefined {
 export function formatEur(cents: number | null | undefined, options: FormatEurOptions = {}): string {
   if (isAbsent(cents)) return ''
 
-  const rounded = roundCents(cents)
+  const rounded = options.whole ? Math.sign(cents) * Math.round(Math.abs(cents) / 100) * 100 || 0 : roundCents(cents)
   const abs = Math.abs(rounded)
   const euros = Math.floor(abs / 100).toString()
   const rest = (abs % 100).toString().padStart(2, '0')
   const grouped = euros.replace(/\B(?=(\d{3})+(?!\d))/g, NBSP)
-  const body = `${grouped},${rest}${NBSP}€`
+  const body = `${grouped}${options.whole ? '' : `,${rest}`}${options.unit === false ? '' : `${NBSP}€`}`
 
   if (rounded < 0) return options.accounting ? `(${body})` : `${MINUS}${body}`
   if (rounded > 0 && options.signed) return `+${body}`
+  return body
+}
+
+export interface FormatPctOptions {
+  /** Ajoute « + » devant une hausse (variations). Le zéro n'est jamais signé. */
+  signed?: boolean
+  /** Nombre de décimales (1 par défaut : « 33,8 % »). */
+  decimals?: number
+}
+
+/** Formate un rapport (0,338) en pourcentage français : « 33,8 % », « −16,2 % ». */
+export function formatPct(ratio: number | null | undefined, options: FormatPctOptions = {}): string {
+  if (ratio === null || ratio === undefined || !Number.isFinite(ratio)) return ''
+  const decimals = options.decimals ?? 1
+  const factor = 10 ** decimals
+  const scaled = Math.sign(ratio) * Math.round(Math.abs(ratio) * 100 * factor) || 0
+  const abs = Math.abs(scaled)
+  const int = Math.floor(abs / factor).toString().replace(/\B(?=(\d{3})+(?!\d))/g, NBSP)
+  const frac = decimals > 0 ? `,${(abs % factor).toString().padStart(decimals, '0')}` : ''
+  const body = `${int}${frac}${NBSP}%`
+  if (scaled < 0) return `${MINUS}${body}`
+  if (scaled > 0 && options.signed) return `+${body}`
   return body
 }
 

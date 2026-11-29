@@ -73,6 +73,7 @@ describe('préférences par défaut d’un nouvel utilisateur', () => {
     expect(u.currency).toBe('EUR')
     expect(u.month_start_day).toBe(1)
     expect(u.comfort_threshold).toBe(10000)
+    expect(u.saving_rate_goal).toBe(30)
     expect(u.theme).toBe('system')
   })
 })

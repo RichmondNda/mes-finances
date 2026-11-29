@@ -1,0 +1,280 @@
+{
+ "_comment": "Historique de test : décembre 2025 à octobre 2026, totaux de maquettes/Historique.dc.html (revenus, dépenses, épargne par mois). Une opération de synthèse par catégorie et par mois, le 15. « reprise » : épargne existante avant décembre 2025, versée en novembre 2025 et compensée par un revenu pour que ce mois-là ait un solde nul. « snapshots » : valeurs des supports au 28/11/2026 (maquettes/Main.dc.html, Patrimoine épargné). Montants en centimes.",
+ "budgetsFrom": "2026-11",
+ "months": [
+  {
+   "month": "2025-12",
+   "amounts": {
+    "Salaire net": 226300,
+    "Autres revenus": 21100,
+    "Loyer": 77000,
+    "Énergie": 4280,
+    "Internet et mobile": 3498,
+    "Navigo": 8640,
+    "Abonnements": 2499,
+    "Salle de sport": 3000,
+    "Alimentation": 24232,
+    "Restaurants et sorties": 12116,
+    "Shopping": 9693,
+    "Santé": 2424,
+    "Livret A": 47500,
+    "PEA": 25200,
+    "Compte-titres": 12300
+   }
+  },
+  {
+   "month": "2026-01",
+   "amounts": {
+    "Salaire net": 226300,
+    "Autres revenus": 21700,
+    "Loyer": 77000,
+    "Énergie": 4280,
+    "Internet et mobile": 3498,
+    "Navigo": 8640,
+    "Abonnements": 2499,
+    "Salle de sport": 3000,
+    "Alimentation": 17454,
+    "Restaurants et sorties": 8727,
+    "Shopping": 6981,
+    "Santé": 1745,
+    "Livret A": 60100,
+    "PEA": 31800,
+    "Compte-titres": 15600
+   }
+  },
+  {
+   "month": "2026-02",
+   "amounts": {
+    "Salaire net": 226300,
+    "Autres revenus": 19993,
+    "Loyer": 77000,
+    "Énergie": 4280,
+    "Internet et mobile": 3498,
+    "Navigo": 8640,
+    "Abonnements": 2499,
+    "Salle de sport": 3000,
+    "Alimentation": 25204,
+    "Restaurants et sorties": 12602,
+    "Shopping": 10082,
+    "Santé": 2521,
+    "Livret A": 53700,
+    "PEA": 28400,
+    "Compte-titres": 13900
+   }
+  },
+  {
+   "month": "2026-03",
+   "amounts": {
+    "Salaire net": 226300,
+    "Autres revenus": 18700,
+    "Loyer": 77000,
+    "Énergie": 4280,
+    "Internet et mobile": 3498,
+    "Navigo": 8640,
+    "Abonnements": 2499,
+    "Salle de sport": 3000,
+    "Alimentation": 39670,
+    "Restaurants et sorties": 19835,
+    "Shopping": 15868,
+    "Santé": 3966,
+    "Livret A": 34600,
+    "PEA": 18400,
+    "Compte-titres": 9000
+   }
+  },
+  {
+   "month": "2026-04",
+   "amounts": {
+    "Salaire net": 226300,
+    "Autres revenus": 67113,
+    "Loyer": 77000,
+    "Énergie": 4280,
+    "Internet et mobile": 3498,
+    "Navigo": 8640,
+    "Abonnements": 2499,
+    "Salle de sport": 3000,
+    "Alimentation": 27904,
+    "Restaurants et sorties": 13952,
+    "Shopping": 11162,
+    "Santé": 2791,
+    "Livret A": 73200,
+    "PEA": 38800,
+    "Compte-titres": 19000
+   }
+  },
+  {
+   "month": "2026-05",
+   "amounts": {
+    "Salaire net": 226300,
+    "Autres revenus": 13700,
+    "Loyer": 77000,
+    "Énergie": 4280,
+    "Internet et mobile": 3498,
+    "Navigo": 8640,
+    "Abonnements": 2499,
+    "Salle de sport": 3000,
+    "Alimentation": 46154,
+    "Restaurants et sorties": 23077,
+    "Shopping": 18462,
+    "Santé": 4616,
+    "Livret A": 10400,
+    "PEA": 5400,
+    "Compte-titres": 2700
+   }
+  },
+  {
+   "month": "2026-06",
+   "amounts": {
+    "Salaire net": 226300,
+    "Autres revenus": 19700,
+    "Loyer": 77000,
+    "Énergie": 4280,
+    "Internet et mobile": 3498,
+    "Navigo": 8640,
+    "Abonnements": 2499,
+    "Salle de sport": 3000,
+    "Alimentation": 2156,
+    "Restaurants et sorties": 1078,
+    "Shopping": 862,
+    "Santé": 216,
+    "Livret A": 59800,
+    "PEA": 31700,
+    "Compte-titres": 15500
+   }
+  },
+  {
+   "month": "2026-07",
+   "amounts": {
+    "Salaire net": 226300,
+    "Autres revenus": 41900,
+    "Loyer": 77000,
+    "Énergie": 4280,
+    "Internet et mobile": 3498,
+    "Navigo": 8640,
+    "Abonnements": 2499,
+    "Salle de sport": 3000,
+    "Alimentation": 24956,
+    "Restaurants et sorties": 12478,
+    "Shopping": 9982,
+    "Santé": 2496,
+    "Livret A": 59800,
+    "PEA": 31700,
+    "Compte-titres": 15500
+   }
+  },
+  {
+   "month": "2026-08",
+   "amounts": {
+    "Salaire net": 226300,
+    "Autres revenus": 19700,
+    "Loyer": 77000,
+    "Énergie": 4280,
+    "Internet et mobile": 3498,
+    "Navigo": 8640,
+    "Abonnements": 2499,
+    "Salle de sport": 3000,
+    "Alimentation": 27454,
+    "Restaurants et sorties": 13727,
+    "Shopping": 10982,
+    "Santé": 2746,
+    "Livret A": 50900,
+    "PEA": 26900,
+    "Compte-titres": 13200
+   }
+  },
+  {
+   "month": "2026-09",
+   "amounts": {
+    "Salaire net": 226300,
+    "Autres revenus": 13700,
+    "Loyer": 77000,
+    "Énergie": 4280,
+    "Internet et mobile": 3498,
+    "Navigo": 8640,
+    "Abonnements": 2499,
+    "Salle de sport": 3000,
+    "Alimentation": 23454,
+    "Restaurants et sorties": 11727,
+    "Shopping": 9382,
+    "Santé": 2346,
+    "Livret A": 50800,
+    "PEA": 27000,
+    "Compte-titres": 13200
+   }
+  },
+  {
+   "month": "2026-10",
+   "amounts": {
+    "Salaire net": 226300,
+    "Autres revenus": 25000,
+    "Loyer": 77000,
+    "Énergie": 4280,
+    "Internet et mobile": 3498,
+    "Navigo": 8640,
+    "Abonnements": 2499,
+    "Salle de sport": 3000,
+    "Alimentation": 33244,
+    "Restaurants et sorties": 16622,
+    "Shopping": 13298,
+    "Santé": 3324,
+    "Livret A": 39200,
+    "PEA": 20700,
+    "Compte-titres": 10100
+   }
+  }
+ ],
+ "reprise": {
+  "month": "2025-11",
+  "label": "Reprise de l’épargne existante",
+  "income": "Autres revenus",
+  "amounts": {
+   "Livret A": 350000,
+   "PEA": 159000,
+   "Compte-titres": 75000
+  }
+ },
+ "snapshots": [
+  {
+   "category": "Livret A",
+   "date": "2026-11-28",
+   "value": 951680
+  },
+  {
+   "category": "PEA",
+   "date": "2026-11-28",
+   "value": 503860
+  },
+  {
+   "category": "Compte-titres",
+   "date": "2026-11-28",
+   "value": 222810
+  }
+ ],
+ "expected": {
+  "2026-10": {
+   "income": 251300,
+   "expenses": 165405,
+   "saving": 70000,
+   "balance": 15895
+  },
+  "savings": {
+   "paid": 1635000,
+   "value": 1678350,
+   "gain": 43350
+  },
+  "balances": [
+   15018,
+   6676,
+   967,
+   4744,
+   7687,
+   30274,
+   35771,
+   12371,
+   1174,
+   3174,
+   15895,
+   27693
+  ]
+ }
+}
