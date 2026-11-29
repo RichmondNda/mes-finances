@@ -18,6 +18,7 @@ export default defineNuxtConfig({
     '~/assets/css/bundle.css',
     // Coque de l'application, reprise de maquettes/styles/app.css.
     '~/assets/css/app.css',
+    '~/assets/css/shell.css',
   ],
 
   app: {

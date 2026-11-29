@@ -1,0 +1,74 @@
+<script setup lang="ts">
+// Coque de l'application (maquettes/styles/app.css) : barre du haut, barre de formule,
+// onglets de feuille sur bureau ; en-tête compact et BottomNav sur mobile.
+import ShortcutsDialog from '~/components/ShortcutsDialog.vue'
+import { shortcutFor } from '~/utils/shortcuts'
+import { MOBILE_NAV, SHEETS } from '~/utils/navigation'
+
+const route = useRoute()
+const { label, shortLabel, canNext, prev, next, query } = useMonth()
+const { formula } = useFormula()
+const { openQuickAdd } = useQuickAdd()
+
+const showMonth = computed(() => route.meta.month !== false)
+const currentSheet = computed(() => route.path.replace(/\/+$/, '') || '/')
+const help = ref<InstanceType<typeof ShortcutsDialog> | null>(null)
+
+useHead(() => ({ title: route.meta.sheet ? `${route.meta.sheet} · Mes Finances` : 'Mes Finances' }))
+
+function onKeydown(e: KeyboardEvent) {
+  if (document.querySelector('dialog[open]')) return
+  const action = shortcutFor(e)
+  if (!action) return
+  e.preventDefault()
+  if (action === 'new') openQuickAdd()
+  else if (action === 'prevMonth' && showMonth.value) prev()
+  else if (action === 'nextMonth' && showMonth.value) next()
+  else if (action === 'help') help.value?.open()
+}
+
+onMounted(() => window.addEventListener('keydown', onKeydown))
+onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
+</script>
+
+<template>
+  <div class="app shell">
+    <!-- Bureau -->
+    <header class="topbar shell-desktop">
+      <span class="mark" aria-hidden="true">MF</span>
+      <span class="appname">Mes Finances</span>
+      <MonthPicker v-if="showMonth" :label="label" :next-disabled="!canNext" @prev="prev" @next="next" />
+      <span class="spacer" />
+      <NuxtLink class="mf-btn mf-btn--secondary linkbtn" to="/import">Importer</NuxtLink>
+      <button type="button" class="mf-btn mf-btn--primary" @click="openQuickAdd">
+        <AppIcon name="plus" />Ajouter une opération
+      </button>
+    </header>
+    <div class="formularow shell-desktop">
+      <FormulaBar :name="formula.name" :parts="formula.parts" />
+    </div>
+
+    <!-- Mobile -->
+    <header class="phone-head shell-mobile">
+      <span class="shell__brand"><span class="mark" aria-hidden="true">MF</span><span class="appname">Mes Finances</span></span>
+      <MonthPicker v-if="showMonth" class="shell__month" :label="shortLabel" :next-disabled="!canNext" @prev="prev" @next="next" />
+    </header>
+
+    <main class="content">
+      <slot />
+    </main>
+
+    <SheetTabs class="foot shell-desktop" :items="SHEETS" :current="currentSheet" :query="query" />
+    <BottomNav class="foot shell-mobile" :before="MOBILE_NAV.before" :after="MOBILE_NAV.after" :current="currentSheet" :query="query" @ajouter="openQuickAdd" />
+
+    <ShortcutsDialog ref="help" />
+  </div>
+</template>
+
+<style scoped>
+.shell { min-height: 100vh; min-height: 100dvh; }
+.shell__brand { display: flex; align-items: center; gap: var(--space-2); }
+.shell__brand .appname { margin: 0; }
+/* En-tête mobile : le mois abrégé tient à côté de la marque sur 390 px. */
+.shell__month :deep(.mf-month__label) { min-width: 0; }
+</style>

@@ -1,0 +1,10 @@
+/* Bascule bureau / mobile de la coque. Le design system ne fixe pas de point de rupture : 768 px. */
+@media (max-width: 767px) {
+  .shell-desktop { display: none !important; }
+  /* Mobile : cibles tactiles de 44 px (tokens.json, cell-height et control-height). */
+  :root { --cell-height: 44px; --control-height: 44px; }
+  .content { padding: var(--space-4); gap: var(--space-4); }
+}
+@media (min-width: 768px) {
+  .shell-mobile { display: none !important; }
+}

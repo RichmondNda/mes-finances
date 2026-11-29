@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ClientResponseError } from 'pocketbase'
 
-definePageMeta({ public: true })
+definePageMeta({ public: true, layout: false })
 useHead({ title: 'Connexion · Mes Finances' })
 
 const route = useRoute()

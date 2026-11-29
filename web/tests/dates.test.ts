@@ -71,3 +71,20 @@ describe('rolling12', () => {
     expect(rolling12('2026-12')[0]).toBe('2026-01')
   })
 })
+
+describe('libellés de mois', () => {
+  it('écrit le mois en toutes lettres ou abrégé', async () => {
+    const { monthLabel, monthLabelShort, monthName } = await import('../utils/dates')
+    expect(monthLabel('2026-11')).toBe('Novembre 2026')
+    expect(monthLabel('2026-08')).toBe('Août 2026')
+    expect(monthLabelShort('2026-11')).toBe('Nov. 2026')
+    expect(monthLabelShort('2025-12')).toBe('Déc. 2025')
+    expect(monthName('2026-02')).toBe('février')
+  })
+
+  it('donne le jour local d’aujourd’hui', async () => {
+    const { todayKey } = await import('../utils/dates')
+    expect(todayKey(new Date(2026, 10, 29, 23, 59))).toBe('2026-11-29')
+    expect(todayKey(new Date(2026, 0, 1, 0, 0))).toBe('2026-01-01')
+  })
+})

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-// Provisoire : l'Accueil arrive à l'étape 7. Cette page confirme la connexion.
+definePageMeta({ sheet: 'Accueil' })
+const { label } = useMonth()
 const { user, logout } = useAuth()
 
 async function signOut() {
@@ -9,14 +10,12 @@ async function signOut() {
 </script>
 
 <template>
-  <main class="content">
-    <div class="pagehead">
-      <div>
-        <h1 class="pagetitle">Mes Finances</h1>
-        <div class="pagesub">Connecté en tant que {{ user?.email }}</div>
-      </div>
-      <button type="button" class="mf-btn mf-btn--secondary" @click="signOut">Se déconnecter</button>
-    </div>
-    <p class="mf-muted">L'accueil arrive à l'étape 7. <NuxtLink to="/demo">Voir la démonstration du design system</NuxtLink>.</p>
-  </main>
+  <SheetPlaceholder :title="label" :sub="`Connecté en tant que ${user?.email}`" :step="7" what="L'accueil">
+    <template #actions>
+      <!-- Provisoire : la déconnexion n'est prévue ni par les maquettes ni par le design system. -->
+      <button type="button" class="mf-btn mf-btn--secondary" @click="signOut">
+        <AppIcon name="logout" />Se déconnecter
+      </button>
+    </template>
+  </SheetPlaceholder>
 </template>

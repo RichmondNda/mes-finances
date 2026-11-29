@@ -67,3 +67,29 @@ export function monthBounds(month: MonthKey, startDay = 1): { from: DayKey, to: 
 export function rolling12(endMonth: MonthKey): MonthKey[] {
   return Array.from({ length: 12 }, (_, i) => addMonths(endMonth, i - 11))
 }
+
+const MONTH_NAMES = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre']
+const MONTH_SHORT = ['Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.']
+
+/** Nom du mois en minuscules : « novembre ». */
+export function monthName(month: MonthKey): string {
+  return MONTH_NAMES[parseMonth(month).m - 1]!
+}
+
+/** Mois en toutes lettres pour un titre : « Novembre 2026 ». */
+export function monthLabel(month: MonthKey): string {
+  const { y } = parseMonth(month)
+  const name = monthName(month)
+  return `${name[0]!.toUpperCase()}${name.slice(1)} ${y}`
+}
+
+/** Mois abrégé (mobile, en-têtes de colonnes) : « Nov. 2026 ». */
+export function monthLabelShort(month: MonthKey): string {
+  const { y, m } = parseMonth(month)
+  return `${MONTH_SHORT[m - 1]} ${y}`
+}
+
+/** Jour calendaire local d'aujourd'hui (fuseau de l'appareil). */
+export function todayKey(now: Date = new Date()): DayKey {
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+}

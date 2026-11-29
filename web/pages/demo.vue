@@ -4,7 +4,7 @@
 import { formatEur, isZeroAmount } from '~/utils/money'
 import { consumption, gap } from '~/utils/budget'
 
-definePageMeta({ public: true })
+definePageMeta({ public: true, layout: false })
 
 type Kind = 'fixed' | 'variable'
 interface Row { name: string, color: string, kind: Kind, plan: number, real: number }

@@ -20,3 +20,13 @@ export function seed() {
     },
   })
 }
+
+/** Se connecte avec le compte du jeu d'essai, à la date du jeu d'essai (29 novembre 2026). */
+export async function loginAs(page: import('@playwright/test').Page) {
+  await page.clock.setFixedTime(new Date('2026-11-29T10:00:00'))
+  await page.goto('/login')
+  await page.getByLabel('Adresse e-mail').fill(TEST_USER.email)
+  await page.getByLabel('Mot de passe').fill(TEST_USER.password)
+  await page.getByRole('button', { name: 'Se connecter' }).click()
+  await page.waitForURL((url) => url.pathname === '/')
+}
