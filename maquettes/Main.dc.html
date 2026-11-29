@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Accueil — Mes Finances</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="styles/tokens.css">
+<link rel="stylesheet" href="ds/mesfinances/components/bundle.css">
+<link rel="stylesheet" href="styles/app.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#107c41}a:hover{color:#0b5c30}
+</style>
+</helmet>
+<div class="app">
+  <header class="topbar">
+    <span class="mark" aria-hidden="true">MF</span>
+    <span class="appname">Mes Finances</span>
+    <div class="mf-month">
+      <button aria-label="Mois précédent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
+      <span class="mf-month__label">Novembre 2026</span>
+      <button aria-label="Mois suivant" disabled="disabled" style="opacity: 0.4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button>
+    </div>
+    <span class="spacer"></span>
+    <button class="mf-btn mf-btn--secondary">Importer</button>
+    <button class="mf-btn mf-btn--secondary">Exporter en .xlsx</button>
+    <button class="mf-btn mf-btn--primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Ajouter une opération</button>
+  </header>
+  <div class="formularow">
+    <div class="mf-formula"><span class="mf-formula__name">Solde</span><span class="mf-formula__fx">fx</span><span class="mf-formula__expr">= <b>Revenus</b> 2 513,00 − <b>Dépenses</b> 1 386,07 − <b>Épargne</b> 850,00</span></div>
+  </div>
+  <main class="content">
+    <div class="pagehead">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <h1 class="pagetitle">Novembre 2026</h1>
+        <span class="pagesub">Synchronisé il y a 2 min · 47 opérations ce mois-ci</span>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap">
+        <span class="mf-badge mf-badge--warning">Restaurants à 92 %</span>
+        <span class="mf-badge mf-badge--negative">Shopping dépassé de 16,50 €</span>
+      </div>
+    </div>
+
+    <div class="mf-kpis">
+      <div class="mf-kpi mf-kpi--hero">
+        <div class="mf-kpi__head"><span class="mf-kpi__label">Solde disponible · novembre</span><span class="mf-ref">Solde</span></div>
+        <span class="mf-kpi__value mf-kpi__value--hero mf-num">276,93 €</span>
+        <span class="mf-kpi__delta mf-kpi__delta--up"><b class="mf-num">+117,98 €</b> par rapport à octobre</span>
+      </div>
+      <div class="mf-kpi"><div class="mf-kpi__head"><span class="mf-kpi__label">Revenus</span><span class="mf-ref">B2</span></div><span class="mf-kpi__value mf-num">2 513,00 €</span><span class="mf-kpi__delta">Identiques à octobre</span></div>
+      <div class="mf-kpi"><div class="mf-kpi__head"><span class="mf-kpi__label">Dépenses</span><span class="mf-ref">B3</span></div><span class="mf-kpi__value mf-num">1 386,07 €</span><span class="mf-kpi__delta mf-kpi__delta--up"><b>−16,2 %</b> vs oct.</span></div>
+      <div class="mf-kpi"><div class="mf-kpi__head"><span class="mf-kpi__label">Épargne et investissements</span><span class="mf-ref">B4</span></div><span class="mf-kpi__value mf-num">850,00 €</span><span class="mf-kpi__delta">33,8 % des revenus · objectif 30 %</span></div>
+      <div class="mf-kpi"><div class="mf-kpi__head"><span class="mf-kpi__label">Reste à dépenser</span><span class="mf-ref">B5</span></div><span class="mf-kpi__value mf-num">103,10 €</span><span class="mf-kpi__delta">sur 500,00 € de variables</span></div>
+    </div>
+
+    <div class="cols">
+      <div class="stack">
+        <section class="mf-sheet">
+          <div class="mf-sheet__title">Dépenses variables · prévu et réel <span class="mf-badge mf-badge--warning">2 alertes</span></div>
+          <div class="mf-scroll">
+            <table class="mf-grid">
+              <thead><tr><th class="mf-rownum"></th><th>Catégorie</th><th class="mf-amt">Prévu</th><th class="mf-amt mf-active">Réel</th><th style="width: 34%">Consommé</th></tr></thead>
+              <tbody>
+                <sc-for list="{{ budget }}" as="r" hint-placeholder-count="4">
+                  <tr>
+                    <td class="mf-rownum">{{ r.n }}</td>
+                    <td><span class="mf-cat"><span class="mf-cat__dot" style="{{ r.dot }}"></span>{{ r.name }}</span></td>
+                    <td class="mf-amt mf-num">{{ r.plan }}</td>
+                    <td class="{{ r.realClass }}">{{ r.real }}</td>
+                    <td><div class="{{ r.barClass }}" role="progressbar" aria-label="{{ r.name }}" aria-valuenow="{{ r.pctNum }}" aria-valuemin="0" aria-valuemax="100"><div class="mf-databar__track"><div class="mf-databar__fill" style="{{ r.barStyle }}"></div></div><span>{{ r.pct }}</span></div></td>
+                  </tr>
+                </sc-for>
+                <tr class="mf-total"><td class="mf-rownum">5</td><td>Total variables</td><td class="mf-amt mf-num">500,00 €</td><td class="mf-amt mf-num">396,90 €</td><td><div class="mf-databar" role="progressbar" aria-label="Total variables" aria-valuenow="79" aria-valuemin="0" aria-valuemax="100"><div class="mf-databar__track"><div class="mf-databar__fill" style="width: 79%"></div></div><span>79 %</span></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 16px; border-top: 1px solid var(--grid); background: var(--surface-header); font-size: 13px">
+            <span>Dépenses fixes : <b class="mf-num">989,17 €</b> <span class="mf-muted">sur 991,37 € prévus</span></span>
+            <a class="mf-btn mf-btn--ghost linkbtn" href="Budget.dc.html">Ouvrir le budget</a>
+          </div>
+        </section>
+
+        <section class="mf-sheet">
+          <div class="mf-sheet__title">Dernières opérations <a class="mf-btn mf-btn--ghost linkbtn" href="Budget.dc.html" style="height: 28px">Voir les 47</a></div>
+          <div class="mf-scroll">
+            <table class="mf-grid">
+              <thead><tr><th class="mf-rownum"></th><th>Date</th><th>Libellé</th><th>Catégorie</th><th class="mf-amt">Montant</th></tr></thead>
+              <tbody>
+                <sc-for list="{{ ops }}" as="o" hint-placeholder-count="5">
+                  <tr>
+                    <td class="mf-rownum">{{ o.n }}</td>
+                    <td class="mf-num mf-muted">{{ o.date }}</td>
+                    <td>{{ o.label }}</td>
+                    <td><span class="mf-cat"><span class="mf-cat__dot" style="{{ o.dot }}"></span>{{ o.cat }}</span></td>
+                    <td class="{{ o.amtClass }}">{{ o.amount }}</td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <div class="stack">
+        <section class="mf-sheet mf-chart">
+          <span class="mf-chart__title">Le solde remonte depuis septembre, après six mois sous 100 €</span>
+          <span class="mf-chart__sub">Solde disponible en fin de mois, décembre 2025 à novembre 2026</span>
+          <svg viewBox="0 0 640 220" role="img" aria-label="Solde mensuel sur douze mois : sous 100 euros six mois sur douze, 276,93 euros en novembre">
+            <line class="c-grid" x1="44" x2="624" y1="192" y2="192"></line>
+            <line class="c-grid" x1="44" x2="624" y1="104" y2="104"></line>
+            <line class="c-grid" x1="44" x2="624" y1="60" y2="60"></line>
+            <line class="c-grid" x1="44" x2="624" y1="16" y2="16"></line>
+            <text x="36" y="196" text-anchor="end">0</text>
+            <text x="36" y="152" text-anchor="end">100</text>
+            <text x="36" y="108" text-anchor="end">200</text>
+            <text x="36" y="64" text-anchor="end">300</text>
+            <text x="36" y="20" text-anchor="end">400</text>
+            <line class="c-threshold" x1="44" x2="624" y1="148" y2="148"></line>
+            <text class="c-warn" x="155" y="142">Seuil de confort 100 €</text>
+            <path class="c-area" d="{{ area }}"></path>
+            <path class="c-line" d="{{ line }}"></path>
+            <path class="c-dot" d="{{ dots }}"></path>
+            <path class="c-dot c-dot--low" d="{{ lowDots }}"></path>
+            <text class="c-label" x="618" y="58" text-anchor="end">277 €</text>
+            <text x="44" y="214" text-anchor="middle">déc.</text>
+            <text x="97" y="214" text-anchor="middle">janv.</text>
+            <text x="150" y="214" text-anchor="middle">févr.</text>
+            <text x="202" y="214" text-anchor="middle">mars</text>
+            <text x="255" y="214" text-anchor="middle">avr.</text>
+            <text x="308" y="214" text-anchor="middle">mai</text>
+            <text x="360" y="214" text-anchor="middle">juin</text>
+            <text x="413" y="214" text-anchor="middle">juil.</text>
+            <text x="466" y="214" text-anchor="middle">août</text>
+            <text x="519" y="214" text-anchor="middle">sept.</text>
+            <text x="571" y="214" text-anchor="middle">oct.</text>
+            <text x="624" y="214" text-anchor="middle">nov.</text>
+          </svg>
+        </section>
+
+        <section class="mf-sheet">
+          <div class="mf-sheet__title">Patrimoine épargné <a class="mf-btn mf-btn--ghost linkbtn" href="Epargne.dc.html" style="height: 28px">Détail</a></div>
+          <table class="mf-grid">
+            <thead><tr><th>Support</th><th class="mf-amt">Versé</th><th class="mf-amt">Valeur</th><th class="mf-amt">Plus-value</th></tr></thead>
+            <tbody>
+              <tr><td><span class="mf-cat"><span class="mf-cat__dot" style="background: var(--chart-1)"></span>Livret A</span></td><td class="mf-amt mf-num">9 400,00 €</td><td class="mf-amt mf-num">9 516,80 €</td><td class="mf-amt mf-num mf-cell--good">+116,80 €</td></tr>
+              <tr><td><span class="mf-cat"><span class="mf-cat__dot" style="background: var(--chart-2)"></span>PEA</span></td><td class="mf-amt mf-num">4 650,00 €</td><td class="mf-amt mf-num">5 038,60 €</td><td class="mf-amt mf-num mf-cell--good">+388,60 €</td></tr>
+              <tr><td><span class="mf-cat"><span class="mf-cat__dot" style="background: var(--chart-4)"></span>Compte-titres</span></td><td class="mf-amt mf-num">2 300,00 €</td><td class="mf-amt mf-num">2 228,10 €</td><td class="mf-amt mf-num mf-cell--bad">−71,90 €</td></tr>
+              <tr class="mf-total"><td>Total</td><td class="mf-amt mf-num">16 350,00 €</td><td class="mf-amt mf-num">16 783,50 €</td><td class="mf-amt mf-num">+433,50 €</td></tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+    </div>
+  </main>
+  <nav class="mf-sheettabs foot" aria-label="Feuilles">
+    <a class="mf-sheettab" href="Main.dc.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Accueil</a>
+    <a class="mf-sheettab" href="Budget.dc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12A9 9 0 1 1 12 3v9z"></path></svg>Budget</a>
+    <a class="mf-sheettab" href="Historique.dc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg>Historique</a>
+    <a class="mf-sheettab" href="Epargne.dc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 7-8.5 8.5-5-5L2 17"></path><path d="M16 7h6v6"></path></svg>Épargne</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var nf = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    var eur = function (v, signed) {
+      var s = nf.format(Math.abs(v)).replace(/ /g, ' ') + ' €';
+      if (!signed) return s;
+      return (v < 0 ? '−' : '+') + s;
+    };
+    var rows = [
+      { name: 'Alimentation', c: 'chart-2', plan: 250, real: 168.40 },
+      { name: 'Restaurants et sorties', c: 'chart-6', plan: 100, real: 92 },
+      { name: 'Shopping', c: 'chart-7', plan: 120, real: 136.50 },
+      { name: 'Santé', c: 'chart-5', plan: 30, real: 0 }
+    ];
+    var budget = rows.map(function (r, i) {
+      var pct = Math.round(r.real / r.plan * 100);
+      var state = pct > 100 ? ' mf-databar--over' : (pct >= 90 ? ' mf-databar--warn' : '');
+      var cell = pct > 100 ? ' mf-cell--bad' : (pct >= 90 ? ' mf-cell--warn' : '');
+      return {
+        n: i + 1, name: r.name, dot: 'background: var(--' + r.c + ')',
+        plan: eur(r.plan), real: eur(r.real),
+        realClass: 'mf-amt mf-num' + cell + (r.real === 0 ? ' mf-zero' : ''),
+        pct: pct + ' %', pctNum: pct,
+        barClass: 'mf-databar' + state, barStyle: 'width: ' + Math.min(pct, 100) + '%'
+      };
+    });
+    var opsData = [
+      ['28/11', 'Courses Leclerc', 'Alimentation', 'chart-2', -54.30],
+      ['27/11', 'Salaire novembre', 'Salaire', 'chart-1', 2263],
+      ['26/11', 'Dîner Le Lieu Unique', 'Restaurants', 'chart-6', -38],
+      ['25/11', 'Navigo', 'Transport', 'chart-3', -86.40],
+      ['22/11', 'Netflix', 'Abonnements', 'chart-4', -13.49]
+    ];
+    var ops = opsData.map(function (o, i) {
+      return { n: i + 1, date: o[0], label: o[1], cat: o[2], dot: 'background: var(--' + o[3] + ')', amount: eur(o[4], true), amtClass: 'mf-amt mf-num' + (o[4] > 0 ? ' mf-in' : '') };
+    });
+    var sol = [150.18, 66.76, 9.67, 47.44, 76.87, 302.74, 357.71, 123.71, 11.74, 31.74, 158.95, 276.93];
+    var X = function (i) { return 44 + i * 580 / 11; };
+    var Y = function (v) { return 192 - v / 400 * 176; };
+    var line = sol.map(function (v, i) { return (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1); }).join(' ');
+    var area = line + ' L624 192 L44 192 Z';
+    var dot = function (v, i) { var x = X(i), y = Y(v); return 'M' + (x - 3.5).toFixed(1) + ' ' + y.toFixed(1) + ' a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0'; };
+    var dots = sol.map(function (v, i) { return v >= 100 ? dot(v, i) : ''; }).join(' ');
+    var lowDots = sol.map(function (v, i) { return v < 100 ? dot(v, i) : ''; }).join(' ');
+    return { budget: budget, ops: ops, line: line, area: area, dots: dots, lowDots: lowDots };
+  }
+}
+</script>
+</body>
+</html>

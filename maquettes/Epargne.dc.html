@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Épargne — Mes Finances</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="styles/tokens.css">
+<link rel="stylesheet" href="ds/mesfinances/components/bundle.css">
+<link rel="stylesheet" href="styles/app.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#107c41}a:hover{color:#0b5c30}
+</style>
+</helmet>
+<div class="app">
+  <header class="topbar">
+    <span class="mark" aria-hidden="true">MF</span>
+    <span class="appname">Mes Finances</span>
+    <div class="mf-month">
+      <button aria-label="Mois précédent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
+      <span class="mf-month__label">Novembre 2026</span>
+      <button aria-label="Mois suivant" disabled="disabled" style="opacity: 0.4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button>
+    </div>
+    <span class="spacer"></span>
+    <button class="mf-btn mf-btn--secondary">Exporter en .xlsx</button>
+    <button class="mf-btn mf-btn--primary">Mettre à jour les valeurs</button>
+  </header>
+  <div class="formularow">
+    <div class="mf-formula"><span class="mf-formula__name">Patrimoine</span><span class="mf-formula__fx">fx</span><span class="mf-formula__expr">= <b>Livret A</b> 9 516,80 + <b>PEA</b> 5 038,60 + <b>Compte-titres</b> 2 228,10</span></div>
+  </div>
+  <main class="content">
+    <div class="pagehead">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <h1 class="pagetitle">Épargne et investissements</h1>
+        <span class="pagesub">Valeurs saisies à la main ; dernière mise à jour du PEA et du compte-titres le 28/11.</span>
+      </div>
+    </div>
+
+    <div class="mf-kpis">
+      <div class="mf-kpi mf-kpi--hero">
+        <div class="mf-kpi__head"><span class="mf-kpi__label">Patrimoine épargné</span><span class="mf-ref">Patrimoine</span></div>
+        <span class="mf-kpi__value mf-kpi__value--hero mf-num">16 783,50 €</span>
+        <span class="mf-kpi__delta mf-kpi__delta--up"><b class="mf-num">+433,50 €</b> de plus-value sur 16 350,00 € versés (+2,7 %)</span>
+      </div>
+      <div class="mf-kpi"><div class="mf-kpi__head"><span class="mf-kpi__label">Versé sur 12 mois</span><span class="mf-ref">B2</span></div><span class="mf-kpi__value mf-num">10 510,00 €</span><span class="mf-kpi__delta">34,8 % des revenus</span></div>
+      <div class="mf-kpi"><div class="mf-kpi__head"><span class="mf-kpi__label">Versé en novembre</span><span class="mf-ref">B3</span></div><span class="mf-kpi__value mf-num">850,00 €</span><span class="mf-kpi__delta">Comme prévu au budget</span></div>
+      <div class="mf-kpi"><div class="mf-kpi__head"><span class="mf-kpi__label">Moyenne mensuelle</span><span class="mf-ref">B4</span></div><span class="mf-kpi__value mf-num">875,83 €</span><span class="mf-kpi__delta">déc. 2025 à nov. 2026</span></div>
+    </div>
+
+    <section class="mf-sheet">
+      <div class="mf-sheet__title">Supports</div>
+      <div class="mf-scroll">
+        <table class="mf-grid mf-grid--sticky">
+          <thead>
+            <tr><th class="mf-rownum"></th><th class="mf-sticky-col">Support</th><th class="mf-amt">Versé</th><th class="mf-amt mf-active">Valeur</th><th class="mf-amt">Plus-value</th><th class="mf-amt">Perf.</th><th>Mise à jour</th><th style="width: 24%">Objectif</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mf-rownum">1</td>
+              <td class="mf-sticky-col"><span class="mf-cat"><span class="mf-cat__dot" style="background: var(--chart-1)"></span>Livret A</span></td>
+              <td class="mf-amt mf-num">9 400,00 €</td><td class="mf-amt mf-num">9 516,80 €</td><td class="mf-amt mf-num mf-cell--good">+116,80 €</td><td class="mf-amt mf-num">+1,2 %</td>
+              <td class="mf-num mf-muted">intérêts au 31/12</td>
+              <td><div class="mf-databar" role="progressbar" aria-label="Objectif Livret A" aria-valuenow="83" aria-valuemin="0" aria-valuemax="100"><div class="mf-databar__track"><div class="mf-databar__fill" style="width: 83%"></div></div><span>83 %</span></div></td>
+            </tr>
+            <tr>
+              <td class="mf-rownum">2</td>
+              <td class="mf-sticky-col"><span class="mf-cat"><span class="mf-cat__dot" style="background: var(--chart-2)"></span>PEA</span></td>
+              <td class="mf-amt mf-num">4 650,00 €</td><td class="mf-amt mf-num mf-cell--selected">5 038,60 €</td><td class="mf-amt mf-num mf-cell--good">+388,60 €</td><td class="mf-amt mf-num">+8,4 %</td>
+              <td class="mf-num mf-muted">28/11</td>
+              <td><div class="mf-databar" role="progressbar" aria-label="Objectif PEA" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"><div class="mf-databar__track"><div class="mf-databar__fill" style="width: 50%"></div></div><span>50 %</span></div></td>
+            </tr>
+            <tr>
+              <td class="mf-rownum">3</td>
+              <td class="mf-sticky-col"><span class="mf-cat"><span class="mf-cat__dot" style="background: var(--chart-4)"></span>Compte-titres</span></td>
+              <td class="mf-amt mf-num">2 300,00 €</td><td class="mf-amt mf-num">2 228,10 €</td><td class="mf-amt mf-num mf-cell--bad">−71,90 €</td><td class="mf-amt mf-num" style="color: var(--negative)">−3,1 %</td>
+              <td class="mf-num mf-muted">28/11</td>
+              <td class="mf-muted" style="font-size: 12px">Pas d'objectif</td>
+            </tr>
+            <tr class="mf-total">
+              <td class="mf-rownum">4</td><td class="mf-sticky-col">Total</td>
+              <td class="mf-amt mf-num">16 350,00 €</td><td class="mf-amt mf-num">16 783,50 €</td><td class="mf-amt mf-num">+433,50 €</td><td class="mf-amt mf-num">+2,7 %</td><td></td><td></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 16px; padding: 10px 16px; border-top: 1px solid var(--grid); background: var(--surface-header); font-size: 12px; color: var(--ink-muted)">
+        <span>Objectifs : Livret A 11 500 € · PEA 10 000 €</span>
+      </div>
+    </section>
+
+    <div class="cols">
+      <section class="mf-sheet mf-chart">
+        <span class="mf-chart__title">Le patrimoine a été multiplié par 2,5 en un an, surtout grâce aux versements</span>
+        <div class="mf-legend"><span><i style="background: var(--brand)"></i>Valeur</span><span><i style="border: 1.25px dashed var(--border-strong)"></i>Versé cumulé</span></div>
+        <svg viewBox="0 0 640 220" role="img" aria-label="Patrimoine de décembre 2025 à novembre 2026 : de 6 730 à 16 784 euros, versé cumulé de 6 690 à 16 350 euros">
+          <line class="c-grid" x1="44" x2="624" y1="192" y2="192"></line>
+          <line class="c-grid" x1="44" x2="624" y1="141.7" y2="141.7"></line>
+          <line class="c-grid" x1="44" x2="624" y1="91.4" y2="91.4"></line>
+          <line class="c-grid" x1="44" x2="624" y1="41.1" y2="41.1"></line>
+          <text x="36" y="196" text-anchor="end">4 000</text>
+          <text x="36" y="145.7" text-anchor="end">8 000</text>
+          <text x="36" y="95.4" text-anchor="end">12 000</text>
+          <text x="36" y="45.1" text-anchor="end">16 000</text>
+          <path class="c-plan" d="{{ versedLine }}" style="fill: none"></path>
+          <path class="c-area" d="{{ valueArea }}"></path>
+          <path class="c-line" d="{{ valueLine }}"></path>
+          <text class="c-label" x="618" y="22" text-anchor="end">16 784 €</text>
+          <text x="44" y="214" text-anchor="middle">déc.</text>
+          <text x="97" y="214" text-anchor="middle">janv.</text>
+          <text x="150" y="214" text-anchor="middle">févr.</text>
+          <text x="202" y="214" text-anchor="middle">mars</text>
+          <text x="255" y="214" text-anchor="middle">avr.</text>
+          <text x="308" y="214" text-anchor="middle">mai</text>
+          <text x="360" y="214" text-anchor="middle">juin</text>
+          <text x="413" y="214" text-anchor="middle">juil.</text>
+          <text x="466" y="214" text-anchor="middle">août</text>
+          <text x="519" y="214" text-anchor="middle">sept.</text>
+          <text x="571" y="214" text-anchor="middle">oct.</text>
+          <text x="624" y="214" text-anchor="middle">nov.</text>
+        </svg>
+      </section>
+
+      <section class="mf-sheet">
+        <div class="mf-sheet__title">Mettre à jour une valeur <span class="mf-ref">D2</span></div>
+        <div style="display: flex; flex-direction: column; gap: 14px; padding: 16px">
+          <div class="mf-field">
+            <label class="mf-field__label" for="sup">Support</label>
+            <input class="mf-input" id="sup" value="PEA" readonly="readonly">
+          </div>
+          <div class="mf-field">
+            <span class="mf-field__label" id="vl">Valeur au 28/11/2026</span>
+            <div class="mf-amount" role="group" aria-labelledby="vl">
+              <span class="mf-amount__sign mf-amount__sign--in" aria-hidden="true">=</span>
+              <input class="mf-amount__value mf-num" inputmode="decimal" value="5 038,60" aria-labelledby="vl">
+              <span class="mf-amount__unit">€</span>
+            </div>
+            <span class="mf-field__help">Relevé sur votre espace courtier. La plus-value se recalcule toute seule.</span>
+          </div>
+          <div style="display: flex; gap: 8px; justify-content: flex-end">
+            <button class="mf-btn mf-btn--secondary">Annuler</button>
+            <button class="mf-btn mf-btn--primary">Enregistrer</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <nav class="mf-sheettabs foot" aria-label="Feuilles">
+    <a class="mf-sheettab" href="Main.dc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Accueil</a>
+    <a class="mf-sheettab" href="Budget.dc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12A9 9 0 1 1 12 3v9z"></path></svg>Budget</a>
+    <a class="mf-sheettab" href="Historique.dc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg>Historique</a>
+    <a class="mf-sheettab" href="Epargne.dc.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 7-8.5 8.5-5-5L2 17"></path><path d="M16 7h6v6"></path></svg>Épargne</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var ep = [850, 1075, 960, 620, 1310, 185, 1070, 1070, 910, 910, 700, 850];
+    var gains = [40, 62, 35, 90, 140, 120, 210, 260, 180, 300, 370, 433.5];
+    var versed = [];
+    var acc = 5840;
+    ep.forEach(function (e) { acc += e; versed.push(acc); });
+    var value = versed.map(function (v, i) { return v + gains[i]; });
+    var X = function (i) { return 44 + i * 580 / 11; };
+    var Y = function (v) { return 192 - (v - 4000) / 14000 * 176; };
+    var path = function (arr) { return arr.map(function (v, i) { return (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1); }).join(' '); };
+    var valueLine = path(value);
+    return { valueLine: valueLine, valueArea: valueLine + ' L624 192 L44 192 Z', versedLine: path(versed) };
+  }
+}
+</script>
+</body>
+</html>

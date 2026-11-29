@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Accueil mobile — Mes Finances</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="styles/tokens.css">
+<link rel="stylesheet" href="ds/mesfinances/components/bundle.css">
+<link rel="stylesheet" href="styles/app.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#107c41}a:hover{color:#0b5c30}
+</style>
+</helmet>
+<div class="phone">
+  <header class="phone-head">
+    <span style="display: flex; align-items: center; gap: 10px"><span class="mark" aria-hidden="true">MF</span><span style="font: 600 15px/22px var(--font-sans)">Mes Finances</span></span>
+    <div class="mf-month" style="height: 32px">
+      <button aria-label="Mois précédent" style="width: 32px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
+      <span class="mf-month__label" style="min-width: 84px; font-size: 13px">Nov. 2026</span>
+      <button aria-label="Mois suivant" disabled="disabled" style="width: 32px; opacity: 0.4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button>
+    </div>
+  </header>
+  <div class="phone-body">
+    <div class="mf-kpis" style="grid-template-columns: repeat(3, minmax(0, 1fr))">
+      <div class="mf-kpi mf-kpi--hero">
+        <div class="mf-kpi__head"><span class="mf-kpi__label">Solde disponible</span><span class="mf-ref">Solde</span></div>
+        <span class="mf-kpi__value mf-kpi__value--hero mf-num">276,93 €</span>
+        <span class="mf-kpi__delta mf-kpi__delta--up"><b class="mf-num">+117,98 €</b> vs octobre</span>
+      </div>
+      <div class="mf-kpi" style="padding: 10px 12px"><span class="mf-kpi__label">Revenus</span><span class="mf-num" style="font: 600 15px/22px var(--font-sans)">2 513,00 €</span></div>
+      <div class="mf-kpi" style="padding: 10px 12px"><span class="mf-kpi__label">Dépenses</span><span class="mf-num" style="font: 600 15px/22px var(--font-sans)">1 386,07 €</span></div>
+      <div class="mf-kpi" style="padding: 10px 12px"><span class="mf-kpi__label">Épargne</span><span class="mf-num" style="font: 600 15px/22px var(--font-sans)">850,00 €</span></div>
+    </div>
+
+    <section class="mf-sheet">
+      <div class="mf-sheet__title" style="padding: 10px 12px">Variables <span class="mf-num mf-muted" style="font: 400 12px/16px var(--font-sans)">reste 103,10 €</span></div>
+      <table class="mf-grid">
+        <tbody>
+          <tr><td style="padding: 0 12px">Alimentation</td><td style="width: 50%; padding: 0 12px"><div class="mf-databar" role="progressbar" aria-label="Alimentation" aria-valuenow="67" aria-valuemin="0" aria-valuemax="100"><div class="mf-databar__track"><div class="mf-databar__fill" style="width: 67%"></div></div><span>67 %</span></div></td></tr>
+          <tr><td style="padding: 0 12px">Restaurants</td><td style="padding: 0 12px"><div class="mf-databar mf-databar--warn" role="progressbar" aria-label="Restaurants" aria-valuenow="92" aria-valuemin="0" aria-valuemax="100"><div class="mf-databar__track"><div class="mf-databar__fill" style="width: 92%"></div></div><span>92 %</span></div></td></tr>
+          <tr><td style="padding: 0 12px">Shopping</td><td style="padding: 0 12px"><div class="mf-databar mf-databar--over" role="progressbar" aria-label="Shopping" aria-valuenow="114" aria-valuemin="0" aria-valuemax="100"><div class="mf-databar__track"><div class="mf-databar__fill" style="width: 100%"></div></div><span>114 %</span></div></td></tr>
+          <tr><td style="padding: 0 12px">Santé</td><td style="padding: 0 12px"><div class="mf-databar" role="progressbar" aria-label="Santé" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"><div class="mf-databar__track"><div class="mf-databar__fill" style="width: 0%; border-right: 0"></div></div><span class="mf-zero">0 %</span></div></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="mf-sheet">
+      <div class="mf-sheet__title" style="padding: 10px 12px">Dernières opérations <a class="mf-btn mf-btn--ghost linkbtn" href="Main.dc.html" style="height: 28px; padding: 0 6px">Tout voir</a></div>
+      <table class="mf-grid">
+        <tbody>
+          <tr><td style="height: 48px; padding: 0 12px"><span style="display: block">Courses Leclerc</span><span class="mf-cat" style="font-size: 12px; color: var(--ink-muted)"><span class="mf-cat__dot" style="background: var(--chart-2)"></span>Alimentation · 28/11</span></td><td class="mf-amt mf-num" style="padding: 0 12px">−54,30 €</td></tr>
+          <tr><td style="height: 48px; padding: 0 12px"><span style="display: block">Salaire novembre</span><span class="mf-cat" style="font-size: 12px; color: var(--ink-muted)"><span class="mf-cat__dot" style="background: var(--chart-1)"></span>Salaire · 27/11</span></td><td class="mf-amt mf-num mf-in" style="padding: 0 12px">+2 263,00 €</td></tr>
+          <tr><td style="height: 48px; padding: 0 12px"><span style="display: block">Dîner Le Lieu Unique</span><span class="mf-cat" style="font-size: 12px; color: var(--ink-muted)"><span class="mf-cat__dot" style="background: var(--chart-6)"></span>Restaurants · 26/11</span></td><td class="mf-amt mf-num" style="padding: 0 12px">−38,00 €</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+  <nav class="mf-nav" aria-label="Navigation principale">
+    <a class="mf-nav__item" href="Mobile-Accueil.dc.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Accueil</a>
+    <a class="mf-nav__item" href="Budget.dc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12A9 9 0 1 1 12 3v9z"></path></svg>Budget</a>
+    <a class="mf-nav__add linkbtn" href="Mobile-Saisie.dc.html" aria-label="Ajouter une opération"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></a>
+    <a class="mf-nav__item" href="Epargne.dc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 7-8.5 8.5-5-5L2 17"></path><path d="M16 7h6v6"></path></svg>Épargne</a>
+    <a class="mf-nav__item" href="Historique.dc.html" style="border-right: 0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg>Historique</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

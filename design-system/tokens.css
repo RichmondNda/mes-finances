@@ -1,0 +1,29 @@
+/* Mes Finances — variables du design system (copie de tokens.json pour la toile) */
+:root, [data-theme="light"] {
+  --bg: #ffffff; --surface: #ffffff; --surface-header: #f3f5f4; --surface-sunken: #f8faf9;
+  --grid: #e1e6e3; --border-strong: #7d8882; --ink: #101814; --ink-muted: #56625b;
+  --brand: #107c41; --on-brand: #ffffff; --brand-soft: #e7f3eb;
+  --positive: #0b6b38; --positive-soft: #e5f4ea; --negative: #c42b1c; --negative-soft: #fde8e5;
+  --warning: #985800; --warning-soft: #fff1d4; --focus-ring: #107c41; --scrim: rgba(16,24,20,0.32);
+  --chart-1: #107c41; --chart-2: #2b6fd6; --chart-3: #d98e04; --chart-4: #0f8f8a;
+  --chart-5: #7a4fd1; --chart-6: #cf4b7f; --chart-7: #7d6b4f; --chart-8: #8a948e;
+  --shadow-pop: 0 8px 24px rgba(16,24,20,0.12), 0 1px 3px rgba(16,24,20,0.08);
+}
+[data-theme="dark"] {
+  --bg: #111513; --surface: #151a17; --surface-header: #1b201d; --surface-sunken: #141815;
+  --grid: #2b322e; --border-strong: #68746d; --ink: #e9efeb; --ink-muted: #9ba7a0;
+  --brand: #4cc483; --on-brand: #0b120e; --brand-soft: #16291e;
+  --positive: #5fd394; --positive-soft: #122a1c; --negative: #ff8a7d; --negative-soft: #3a1714;
+  --warning: #f2b84b; --warning-soft: #33250c; --focus-ring: #4cc483; --scrim: rgba(0,0,0,0.6);
+  --chart-1: #4cc483; --chart-2: #7aa7f2; --chart-3: #f2b84b; --chart-4: #45c7c0;
+  --chart-5: #a98af0; --chart-6: #ef8db4; --chart-7: #c4ad86; --chart-8: #8a948e;
+  --shadow-pop: 0 8px 24px rgba(0,0,0,0.6);
+}
+:root {
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px; --space-12: 48px;
+  --cell-height: 36px; --header-height: 28px; --rownum-width: 40px; --control-height: 36px;
+  --radius-xs: 2px; --radius-sm: 4px; --radius-md: 6px; --radius-pill: 999px;
+  --duration-fast: 100ms; --duration-base: 180ms;
+}

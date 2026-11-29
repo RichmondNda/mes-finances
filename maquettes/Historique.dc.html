@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Historique — Mes Finances</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="styles/tokens.css">
+<link rel="stylesheet" href="ds/mesfinances/components/bundle.css">
+<link rel="stylesheet" href="styles/app.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#107c41}a:hover{color:#0b5c30}
+</style>
+</helmet>
+<div class="app">
+  <header class="topbar">
+    <span class="mark" aria-hidden="true">MF</span>
+    <span class="appname">Mes Finances</span>
+    <div class="mf-month">
+      <button aria-label="Période précédente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
+      <span class="mf-month__label">Déc. 2025 – nov. 2026</span>
+      <button aria-label="Période suivante" disabled="disabled" style="opacity: 0.4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button>
+    </div>
+    <span class="spacer"></span>
+    <button class="mf-btn mf-btn--secondary">Exporter en .xlsx</button>
+  </header>
+  <div class="formularow">
+    <div class="mf-formula"><span class="mf-formula__name">O5</span><span class="mf-formula__fx">fx</span><span class="mf-formula__expr">= MOYENNE(<b>Solde</b>, déc. 2025 : nov. 2026) = 134,54 €</span></div>
+  </div>
+  <main class="content">
+    <div class="pagehead">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <h1 class="pagetitle">Historique sur 12 mois</h1>
+        <span class="pagesub">30 229,06 € de revenus, 10 510,00 € épargnés : 34,8 % des revenus mis de côté sur l'année.</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+        <span class="pagesub">Négatifs</span>
+        <div class="mf-tabs" role="tablist" aria-label="Format des négatifs">
+          <button class="mf-tab" role="tab" aria-selected="{{ signSel }}" onClick="{{ useSign }}">−54,30 €</button>
+          <button class="mf-tab" role="tab" aria-selected="{{ acctSel }}" onClick="{{ useAcct }}">(54,30 €)</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="mf-sheet">
+      <div class="mf-scroll">
+        <table class="mf-grid mf-grid--sticky">
+          <thead>
+            <tr>
+              <th class="mf-rownum"></th>
+              <th class="mf-sticky-col" style="min-width: 190px">Ligne</th>
+              <sc-for list="{{ months }}" as="m" hint-placeholder-count="12"><th class="mf-amt">{{ m }}</th></sc-for>
+              <th class="mf-amt mf-active">Total</th>
+              <th class="mf-amt">Moyenne</th>
+            </tr>
+          </thead>
+          <tbody>
+            <sc-for list="{{ table }}" as="r" hint-placeholder-count="6">
+              <tr class="{{ r.rowClass }}">
+                <td class="mf-rownum">{{ r.n }}</td>
+                <td class="mf-sticky-col">{{ r.name }}</td>
+                <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="12"><td class="{{ c.cls }}">{{ c.v }}</td></sc-for>
+                <td class="mf-amt mf-num" style="font-weight: 600">{{ r.total }}</td>
+                <td class="{{ r.avgClass }}">{{ r.avg }}</td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 16px; padding: 10px 16px; border-top: 1px solid var(--grid); background: var(--surface-header); font-size: 12px; color: var(--ink-muted)">
+        <span><span class="mf-badge mf-badge--warning">sous 100 €</span> solde sous le seuil de confort</span>
+        <span><span class="mf-badge mf-badge--positive">300 € et plus</span> mois confortable</span>
+        <span><span class="mf-badge mf-badge--negative">plus de 1 735 €</span> dépenses au-dessus de la moyenne + 15 %</span>
+      </div>
+    </section>
+
+    <div class="cols">
+      <section class="mf-sheet mf-chart">
+        <span class="mf-chart__title">Mars et mai ont été les mois les plus dépensiers</span>
+        <span class="mf-chart__sub">Dépenses mensuelles, hors épargne ; trait : moyenne de 1 508,72 €</span>
+        <svg viewBox="0 0 640 220" role="img" aria-label="Dépenses mensuelles de décembre 2025 à novembre 2026, maximum en mai à 1 912 euros">
+          <line class="c-grid" x1="44" x2="624" y1="192" y2="192"></line>
+          <line class="c-grid" x1="44" x2="624" y1="148" y2="148"></line>
+          <line class="c-grid" x1="44" x2="624" y1="104" y2="104"></line>
+          <line class="c-grid" x1="44" x2="624" y1="60" y2="60"></line>
+          <line class="c-grid" x1="44" x2="624" y1="16" y2="16"></line>
+          <text x="36" y="196" text-anchor="end">0</text>
+          <text x="36" y="152" text-anchor="end">500</text>
+          <text x="36" y="108" text-anchor="end">1 000</text>
+          <text x="36" y="64" text-anchor="end">1 500</text>
+          <text x="36" y="20" text-anchor="end">2 000</text>
+          <path class="c-real" d="{{ barsNormal }}"></path>
+          <path class="c-real c-real--over" d="{{ barsHigh }}"></path>
+          <line class="c-threshold" x1="44" x2="624" y1="{{ avgY }}" y2="{{ avgY }}" style="stroke: var(--ink)"></line>
+          <text class="c-label" x="310" y="16" text-anchor="middle">1 912 €</text>
+          <text x="68" y="214" text-anchor="middle">déc.</text>
+          <text x="116" y="214" text-anchor="middle">janv.</text>
+          <text x="165" y="214" text-anchor="middle">févr.</text>
+          <text x="213" y="214" text-anchor="middle">mars</text>
+          <text x="261" y="214" text-anchor="middle">avr.</text>
+          <text x="310" y="214" text-anchor="middle">mai</text>
+          <text x="358" y="214" text-anchor="middle">juin</text>
+          <text x="406" y="214" text-anchor="middle">juil.</text>
+          <text x="455" y="214" text-anchor="middle">août</text>
+          <text x="503" y="214" text-anchor="middle">sept.</text>
+          <text x="551" y="214" text-anchor="middle">oct.</text>
+          <text x="600" y="214" text-anchor="middle">nov.</text>
+        </svg>
+      </section>
+      <section class="mf-sheet">
+        <div class="mf-sheet__title">Ce que montre l'année</div>
+        <table class="mf-grid">
+          <tbody>
+            <tr><td>Meilleur mois</td><td class="mf-amt mf-num mf-cell--good">juin · 357,71 €</td></tr>
+            <tr><td>Mois le plus serré</td><td class="mf-amt mf-num mf-cell--warn">févr. · 9,67 €</td></tr>
+            <tr><td>Revenu exceptionnel</td><td class="mf-amt mf-num">avr. · +474,13 €</td></tr>
+            <tr><td>Épargne la plus forte</td><td class="mf-amt mf-num">avr. · 1 310,00 €</td></tr>
+            <tr><td>Épargne la plus faible</td><td class="mf-amt mf-num mf-cell--warn">mai · 185,00 €</td></tr>
+            <tr class="mf-total"><td>Solde cumulé</td><td class="mf-amt mf-num">1 614,44 €</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+  <nav class="mf-sheettabs foot" aria-label="Feuilles">
+    <a class="mf-sheettab" href="Main.dc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Accueil</a>
+    <a class="mf-sheettab" href="Budget.dc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12A9 9 0 1 1 12 3v9z"></path></svg>Budget</a>
+    <a class="mf-sheettab" href="Historique.dc.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"></path></svg>Historique</a>
+    <a class="mf-sheettab" href="Epargne.dc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 7-8.5 8.5-5-5L2 17"></path><path d="M16 7h6v6"></path></svg>Épargne</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { acct: false };
+  }
+  renderVals() {
+    var self = this;
+    var acct = this.state.acct;
+    var nf = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    var num = function (v) { return nf.format(Math.abs(v)).replace(/ /g, ' '); };
+    var eur = function (v) {
+      if (v < 0) return acct ? '(' + num(v) + ' €)' : '−' + num(v) + ' €';
+      return num(v) + ' €';
+    };
+    var months = ['Déc. 25', 'Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov. 26'];
+    var rev = [2474, 2480, 2462.93, 2450, 2934.13, 2400, 2460, 2682, 2460, 2400, 2513, 2513];
+    var dep = [1473.82, 1338.24, 1493.26, 1782.56, 1547.26, 1912.26, 1032.29, 1488.29, 1538.26, 1458.26, 1654.05, 1386.07];
+    var ep = [850, 1075, 960, 620, 1310, 185, 1070, 1070, 910, 910, 700, 850];
+    var sol = rev.map(function (r, i) { return r - dep[i] - ep[i]; });
+    var sum = function (a) { return a.reduce(function (s, x) { return s + x; }, 0); };
+    var depAvg = sum(dep) / 12;
+    var mk = function (n, name, arr, kind, rowClass) {
+      var cells = arr.map(function (v) {
+        var cls = 'mf-amt mf-num';
+        if (kind === 'sol') cls += v < 100 ? ' mf-cell--warn' : (v >= 300 ? ' mf-cell--good' : '');
+        if (kind === 'dep') { v = -v; if (-v > depAvg * 1.15) cls += ' mf-cell--bad'; }
+        return { v: kind === 'pct' ? v.toFixed(1).replace('.', ',') + ' %' : eur(v), cls: cls };
+      });
+      var t = sum(arr), a = t / 12;
+      return {
+        n: n, name: name, cells: cells, rowClass: rowClass || '',
+        total: kind === 'pct' ? (sum(ep) / sum(rev) * 100).toFixed(1).replace('.', ',') + ' %' : eur(kind === 'dep' ? -t : t),
+        avg: kind === 'pct' ? (a).toFixed(1).replace('.', ',') + ' %' : eur(kind === 'dep' ? -a : a),
+        avgClass: 'mf-amt mf-num mf-muted'
+      };
+    };
+    var pct = ep.map(function (e, i) { return e / rev[i] * 100; });
+    var table = [
+      mk(1, 'Revenus', rev, 'rev'),
+      mk(2, 'Dépenses', dep, 'dep'),
+      mk(3, 'Épargne et investissements', ep, 'ep'),
+      mk(4, 'Taux d’épargne', pct, 'pct'),
+      mk(5, 'Solde disponible', sol, 'sol', 'mf-total')
+    ];
+    var X = function (i) { return 44 + 24.2 + i * 580 / 12; };
+    var Y = function (v) { return 192 - v / 2000 * 176; };
+    var bar = function (v, i) { var x = X(i) - 15, y = Y(v); return 'M' + x.toFixed(1) + ' ' + y.toFixed(1) + ' h30 V192 h-30 Z'; };
+    var barsNormal = dep.map(function (v, i) { return v > depAvg * 1.15 ? '' : bar(v, i); }).join(' ');
+    var barsHigh = dep.map(function (v, i) { return v > depAvg * 1.15 ? bar(v, i) : ''; }).join(' ');
+    return {
+      months: months, table: table, barsNormal: barsNormal, barsHigh: barsHigh, avgY: Y(depAvg).toFixed(1),
+      signSel: acct ? 'false' : 'true', acctSel: acct ? 'true' : 'false',
+      useSign: function () { self.setState({ acct: false }); },
+      useAcct: function () { self.setState({ acct: true }); }
+    };
+  }
+}
+</script>
+</body>
+</html>
