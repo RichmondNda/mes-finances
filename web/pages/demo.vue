@@ -2,6 +2,7 @@
 // Page de démonstration de l'étape 1 : vérifie le chargement du design system
 // (grille mf-grid, polices, thèmes clair et sombre). Données : maquette SheetGrid.
 import { formatEur, isZeroAmount } from '~/utils/money'
+import { consumption, gap } from '~/utils/budget'
 
 definePageMeta({ public: true })
 
@@ -16,14 +17,9 @@ const rows: Row[] = [
   { name: 'Shopping', color: 'chart-5', kind: 'variable', plan: 12000, real: 13650 },
 ]
 
-const pct = (plan: number, real: number) => (plan > 0 ? Math.round((real / plan) * 100) : 0)
-const pctText = (p: number) => `${p} %`
-// Provisoire : la règle définitive (consumption) arrive à l'étape 3 dans utils/budget.ts.
-const stateClass = (r: Row) => {
-  if (r.kind !== 'variable') return ''
-  const p = (r.real / r.plan) * 100
-  return p > 100 ? 'mf-cell--bad' : p >= 90 ? 'mf-cell--warn' : ''
-}
+const pctText = (p: number | null) => (p === null ? '' : `${p}\u00A0%`)
+const STATE_CLASS = { normal: '', warn: 'mf-cell--warn', over: 'mf-cell--bad' } as const
+const stateClass = (r: Row) => STATE_CLASS[consumption(r.plan, r.real, r.kind).state]
 const alerts = rows.filter((r) => stateClass(r) !== '').length
 
 const totalPlan = rows.reduce((s, r) => s + r.plan, 0)
@@ -100,18 +96,18 @@ const themes: { value: Theme, label: string }[] = [
               <td class="mf-amt mf-num">{{ formatEur(r.plan) }}</td>
               <td class="mf-amt mf-num" :class="{ 'mf-cell--selected': selected === r.name }">{{ formatEur(r.real) }}</td>
               <td class="mf-amt mf-num" :class="stateClass(r)">
-                <span v-if="isZeroAmount(r.plan - r.real)" class="mf-zero">{{ formatEur(0) }}</span>
-                <template v-else>{{ formatEur(r.plan - r.real, { signed: true }) }}</template>
+                <span v-if="isZeroAmount(gap(r.kind, r.plan, r.real))" class="mf-zero">{{ formatEur(0) }}</span>
+                <template v-else>{{ formatEur(gap(r.kind, r.plan, r.real), { signed: true }) }}</template>
               </td>
-              <td class="mf-num" :class="stateClass(r)" style="text-align: right">{{ pctText(pct(r.plan, r.real)) }}</td>
+              <td class="mf-num" :class="stateClass(r)" style="text-align: right">{{ pctText(consumption(r.plan, r.real, r.kind).pct) }}</td>
             </tr>
             <tr class="mf-total">
               <td class="mf-rownum">{{ rows.length + 1 }}</td>
               <td class="mf-sticky-col">Total</td>
               <td class="mf-amt mf-num">{{ formatEur(totalPlan) }}</td>
               <td class="mf-amt mf-num">{{ formatEur(totalReal) }}</td>
-              <td class="mf-amt mf-num">{{ formatEur(totalPlan - totalReal, { signed: true }) }}</td>
-              <td class="mf-num" style="text-align: right">{{ pctText(pct(totalPlan, totalReal)) }}</td>
+              <td class="mf-amt mf-num">{{ formatEur(gap('variable', totalPlan, totalReal), { signed: true }) }}</td>
+              <td class="mf-num" style="text-align: right">{{ pctText(consumption(totalPlan, totalReal, 'fixed').pct) }}</td>
             </tr>
           </tbody>
         </table>
