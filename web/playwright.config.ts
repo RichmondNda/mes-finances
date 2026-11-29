@@ -3,13 +3,14 @@ import { defineConfig, devices } from '@playwright/test'
 export default defineConfig({
   testDir: 'tests/e2e',
   reporter: 'list',
+  // Une seule base de test partagée : les tests s'exécutent l'un après l'autre.
+  workers: 1,
   use: { baseURL: 'http://127.0.0.1:3123' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    // Sert le build statique (npm run build) par PocketBase, comme en production (pb_public).
-    // Base de données jetable dans test-results/ (ignoré par git).
-    command: '../pocketbase/pocketbase serve --http 127.0.0.1:3123 --dir test-results/pb_data --publicDir .output/public',
-    url: 'http://127.0.0.1:3123/demo',
+    // PocketBase sur une base neuve, qui sert le build statique (npm run build) comme en production.
+    command: './tests/e2e/serve-test-pb.sh',
+    url: 'http://127.0.0.1:3123/api/health',
     reuseExistingServer: !process.env.CI,
   },
 })

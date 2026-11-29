@@ -26,3 +26,6 @@ web/playwright-report/
 .DS_Store
 .idea/
 .vscode/
+
+# base PocketBase des tests de bout en bout
+web/.pb-test/

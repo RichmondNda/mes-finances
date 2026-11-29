@@ -38,8 +38,11 @@ export default defineNuxtConfig({
     },
   },
 
-  // En développement, l'API PocketBase locale est servie via l'interface.
   nitro: {
+    // SPA : une seule page HTML. PocketBase renvoie toute adresse inconnue vers index.html
+    // (--indexFallback), sans dossiers par page ni redirection vers « /login/ ».
+    prerender: { routes: ['/'], crawlLinks: false },
+    // En développement, l'API PocketBase locale est servie via l'interface.
     devProxy: {
       '/api': { target: 'http://127.0.0.1:8090/api', changeOrigin: true },
       '/_': { target: 'http://127.0.0.1:8090/_', changeOrigin: true },

@@ -35,7 +35,10 @@ mes-finances/
 ├── .dockerignore
 ├── .github/workflows/ci.yml
 ├── pocketbase/
-│   └── pb_migrations/           # schéma versionné (collections, index, règles d'accès)
+│   ├── get.sh                   # télécharge le binaire PocketBase épinglé
+│   ├── pb_migrations/           # schéma versionné (collections, index, règles d'accès)
+│   ├── pb_hooks/                # hooks (valeurs par défaut de users)
+│   └── seed/                    # jeu d'essai novembre 2026 (seed.mjs + données JSON)
 ├── web/                         # application Nuxt
 │   ├── nuxt.config.ts
 │   ├── assets/css/              # tokens.css + bundle.css copiés depuis design-system/
@@ -96,10 +99,17 @@ N'utilise pas de skill générique de design (par exemple `frontend-design`) sur
 ## Commandes attendues
 
 ```bash
+# première installation
+./pocketbase/get.sh                                           # binaire PocketBase épinglé
+cd web && npm install
+cd pocketbase && ./pocketbase superuser upsert <email> <mot de passe>   # administrateur local
+
 # développement
 cd pocketbase && ./pocketbase serve --http 127.0.0.1:8090   # backend local
+cd web && PB_ADMIN_EMAIL=… PB_ADMIN_PASSWORD=… npm run seed   # jeu d'essai (test@mes-finances.local / motdepasse-de-test)
 cd web && npm run dev                                         # interface, proxy vers :8090
-cd web && npm test                                            # Vitest
+cd web && npm test                                            # Vitest (calculs + isolement PocketBase)
+cd web && npm run test:e2e                                    # build + Playwright
 # production
 docker build -t mes-finances .
 docker run -p 8090:8090 -v pb_data:/pb/pb_data mes-finances

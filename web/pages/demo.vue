@@ -3,6 +3,8 @@
 // (grille mf-grid, polices, thèmes clair et sombre). Données : maquette SheetGrid.
 import { formatEur, isZeroAmount } from '~/utils/money'
 
+definePageMeta({ public: true })
+
 type Kind = 'fixed' | 'variable'
 interface Row { name: string, color: string, kind: Kind, plan: number, real: number }
 
