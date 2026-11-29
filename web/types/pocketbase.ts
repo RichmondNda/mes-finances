@@ -76,6 +76,8 @@ export interface Collections {
 
 export type CollectionName = keyof Collections
 
-export type TypedPocketBase = PocketBase & {
+export type TypedPocketBase = Omit<PocketBase, 'collection'> & {
   collection<K extends CollectionName>(name: K): RecordService<Collections[K]>
+  /** Collections système (_superusers…), non typées. */
+  collection(name: string): RecordService
 }

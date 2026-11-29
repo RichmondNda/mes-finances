@@ -136,6 +136,38 @@ describe('intégrité entre comptes', () => {
   })
 })
 
+describe('traitement par lots (suppression groupée et Annuler)', () => {
+  it('un autre compte ne supprime rien par lot', async () => {
+    const batch = bob.createBatch()
+    batch.collection('transactions').delete(ids.transactions!)
+    await expect(batch.send()).rejects.toBeTruthy()
+    await expect(alice.collection('transactions').getOne(ids.transactions!)).resolves.toBeTruthy()
+  })
+
+  it('le propriétaire supprime par lot puis restaure avec les mêmes identifiants', async () => {
+    const me = ids.users!
+    const a = await alice.collection('transactions').create({ user: me, category: ids.categories, date: '2026-11-03 12:00:00.000Z', amount: 100, source: 'manual' })
+    const b = await alice.collection('transactions').create({ user: me, category: ids.categories, date: '2026-11-04 12:00:00.000Z', amount: 200, source: 'manual' })
+    const del = alice.createBatch()
+    del.collection('transactions').delete(a.id)
+    del.collection('transactions').delete(b.id)
+    await del.send()
+    await expectRefused(alice.collection('transactions').getOne(a.id))
+
+    const restore = alice.createBatch()
+    for (const t of [a, b]) restore.collection('transactions').create({ id: t.id, user: me, category: t.category, date: t.date, amount: t.amount, source: 'manual' })
+    await restore.send()
+    expect((await alice.collection('transactions').getOne(a.id)).amount).toBe(100)
+    expect((await alice.collection('transactions').getOne(b.id)).amount).toBe(200)
+  })
+
+  it('un autre compte ne recrée pas un enregistrement à son nom avec l’identifiant d’un autre', async () => {
+    const batch = bob.createBatch()
+    batch.collection('transactions').create({ id: ids.transactions, user: bob.authStore.record!.id, category: ids.categories, date: '2026-11-03 12:00:00.000Z', amount: 100, source: 'manual' })
+    await expect(batch.send()).rejects.toBeTruthy()
+  })
+})
+
 describe('règles sur les montants', () => {
   it('refuse un montant décimal, nul ou négatif pour une opération', async () => {
     const me = ids.users
