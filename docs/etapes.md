@@ -29,7 +29,8 @@ Chaque étape se termine par : tests au vert, courte démonstration, validation 
 
 ## Étape 6 — Budget
 - Grille groupée avec édition du prévu dans la cellule, barre de formule liée à la sélection, barres de données, « Copier sur le mois suivant ».
-- **Acceptation** : conforme à `Budget.dc.html` ; navigation complète au clavier.
+- Gestion des lignes : ajouter une ligne dans un groupe, renommer, changer la couleur, réordonner, archiver et désarchiver (voir le cahier des charges).
+- **Acceptation** : conforme à `Budget.dc.html` ; navigation complète au clavier ; une ligne ajoutée apparaît dans son groupe et dans les totaux, une ligne archivée disparaît du budget mais pas de l'historique.
 
 ## Étape 7 — Accueil
 - Cellules nommées, grille des variables, courbe du solde (composant SVG), dernières opérations, résumé du patrimoine.

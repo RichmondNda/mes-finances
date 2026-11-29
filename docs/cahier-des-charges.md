@@ -39,6 +39,11 @@ Navigation : onglets de feuille en bas de l'écran sur bureau (SheetTabs) ; barr
 - Clic sur une ligne : sa formule s'affiche dans la barre de formule (« = SOMME(Shopping, novembre) · 2 opérations = 136,50 € »).
 - Action « Copier sur le mois suivant ».
 - Panneau « À surveiller » : les catégories à 90 % ou plus.
+- Gestion des lignes (catégories) dans chaque groupe :
+  - « Ajouter une ligne » en fin de groupe : nom, couleur proposée (modifiable), puis prévu du mois ;
+  - menu contextuel (ContextMenu) sur une ligne : renommer, changer la couleur, monter, descendre, archiver ;
+  - une ligne archivée disparaît du budget mais reste dans l'historique, avec le badge « Archivée » ; elle peut être désarchivée ;
+  - les quatre groupes (Revenus, Dépenses fixes, Dépenses variables, Épargne et investissements) sont fixes.
 
 ### Saisie rapide
 - Sens (dépense ou revenu), montant en premier (clavier numérique), catégorie (récentes d'abord), date (aujourd'hui par défaut), libellé facultatif.
