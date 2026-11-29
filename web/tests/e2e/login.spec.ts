@@ -75,3 +75,10 @@ for (const colorScheme of ['light', 'dark'] as const) {
     })
   }
 }
+
+test('la page générée est un document HTML unique (régression : index.html écrit deux fois)', async ({ page }) => {
+  await page.goto('/login')
+  await expect(page.locator('#__nuxt')).toHaveCount(1)
+  const strayText = await page.evaluate(() => [...document.body.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim() !== ''))
+  expect(strayText).toBe(false)
+})
