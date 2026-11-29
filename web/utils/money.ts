@@ -100,3 +100,11 @@ export function parseEur(text: string): number | null {
   if (!Number.isSafeInteger(cents)) return null
   return sign * cents || 0
 }
+
+/** Montant tel qu'il s'écrit dans un champ de saisie : « 54,30 », « 1234,50 » (sans € ni séparateur). */
+export function formatEurInput(cents: number | null | undefined): string {
+  if (isAbsent(cents)) return ''
+  const rounded = roundCents(cents)
+  const abs = Math.abs(rounded)
+  return `${rounded < 0 ? '-' : ''}${Math.floor(abs / 100)},${(abs % 100).toString().padStart(2, '0')}`
+}

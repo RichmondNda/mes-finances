@@ -39,6 +39,14 @@ describe('shortcutFor', () => {
     expect(shortcutFor(key('n', { target: el('INPUT', { type: 'checkbox' }) }))).toBe('new')
   })
 
+  it('Ctrl Z et ⌘ Z annulent la dernière action, sauf pendant une saisie', () => {
+    expect(shortcutFor(key('z', { ctrlKey: true }))).toBe('undo')
+    expect(shortcutFor(key('z', { metaKey: true }))).toBe('undo')
+    expect(shortcutFor(key('z'))).toBeNull()
+    expect(shortcutFor(key('z', { ctrlKey: true, target: el('INPUT', { type: 'text' }) }))).toBeNull()
+    expect(shortcutFor({ ...key('Z', { ctrlKey: true }), shiftKey: true } as never)).toBeNull()
+  })
+
   it('ignore une touche déjà traitée par un composant', () => {
     expect(shortcutFor(key('n', { defaultPrevented: true }))).toBeNull()
   })

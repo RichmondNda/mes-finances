@@ -1,6 +1,6 @@
 /** Raccourcis clavier globaux (voir design-system/components/Shortcuts/README.md). */
 
-export type ShortcutAction = 'new' | 'prevMonth' | 'nextMonth' | 'help'
+export type ShortcutAction = 'new' | 'prevMonth' | 'nextMonth' | 'help' | 'undo'
 
 interface KeyLike {
   key: string
@@ -31,8 +31,10 @@ export function isTyping(target: EventTarget | null): boolean {
  * (« [ » et « ] » s'obtiennent ainsi sur un clavier AZERTY) et reste accepté.
  */
 export function shortcutFor(e: KeyLike): ShortcutAction | null {
-  if (e.defaultPrevented || e.metaKey || (e.ctrlKey && !e.altKey)) return null
-  if (isTyping(e.target)) return null
+  if (e.defaultPrevented || isTyping(e.target)) return null
+  // Ctrl Z (⌘ Z sur Mac) : annuler la dernière action. Dans un champ, c'est l'annulation du navigateur.
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'z' || e.key === 'Z') && !(e as { shiftKey?: boolean }).shiftKey) return 'undo'
+  if (e.metaKey || (e.ctrlKey && !e.altKey)) return null
   switch (e.key) {
     case 'n':
     case 'N':

@@ -116,3 +116,14 @@ describe('parseEur', () => {
     expect(parseEur('99999999999999999')).toBeNull()
   })
 })
+
+describe('formatEurInput', () => {
+  it('écrit le montant pour un champ, avec la virgule', async () => {
+    const { formatEurInput } = await import('../utils/money')
+    expect(formatEurInput(5430)).toBe('54,30')
+    expect(formatEurInput(123450)).toBe('1234,50')
+    expect(formatEurInput(5)).toBe('0,05')
+    expect(formatEurInput(null)).toBe('')
+    expect(parseEur(formatEurInput(123450))).toBe(123450)
+  })
+})
