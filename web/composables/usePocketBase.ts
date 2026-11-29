@@ -38,7 +38,13 @@ export function useAuth() {
     pb.authStore.clear()
   }
 
-  return { user, isLoggedIn: computed(() => user.value !== null), login, logout }
+  /** Déconnexion puis retour à la page de connexion. */
+  async function signOut() {
+    logout()
+    await navigateTo('/login', { replace: true })
+  }
+
+  return { user, isLoggedIn: computed(() => user.value !== null), login, logout, signOut }
 }
 
 /**

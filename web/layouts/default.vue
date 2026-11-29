@@ -9,6 +9,7 @@ const route = useRoute()
 const { label, shortLabel, canNext, prev, next, query } = useMonth()
 const { formula } = useFormula()
 const { openQuickAdd } = useQuickAdd()
+const { signOut } = useAuth()
 
 const showMonth = computed(() => route.meta.month !== false)
 const currentSheet = computed(() => route.path.replace(/\/+$/, '') || '/')
@@ -42,6 +43,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
       <NuxtLink class="mf-btn mf-btn--secondary linkbtn" to="/import">Importer</NuxtLink>
       <button type="button" class="mf-btn mf-btn--primary" @click="openQuickAdd">
         <AppIcon name="plus" />Ajouter une opération
+      </button>
+      <button type="button" class="mf-btn mf-btn--ghost" @click="signOut">
+        <AppIcon name="logout" />Se déconnecter
       </button>
     </header>
     <div class="formularow shell-desktop">

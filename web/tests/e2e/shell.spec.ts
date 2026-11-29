@@ -16,6 +16,7 @@ test.describe('bureau, 1440 px', () => {
     await expect(top.getByRole('button', { name: 'Mois suivant' })).toBeDisabled()
     await expect(top.getByRole('link', { name: 'Importer' })).toBeVisible()
     await expect(top.getByRole('button', { name: 'Ajouter une opération' })).toBeVisible()
+    await expect(top.getByRole('button', { name: 'Se déconnecter' })).toBeVisible()
     await expect(page.locator('.mf-formula')).toBeVisible()
     await expect(page.locator('.mf-formula__fx')).toHaveText('fx')
 
@@ -141,6 +142,12 @@ test.describe('mobile, 390 px', () => {
     }
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
     expect(overflow).toBeLessThanOrEqual(0)
+  })
+
+  test('déconnexion depuis le bas de l’Accueil', async ({ page }) => {
+    await loginAs(page)
+    await page.getByRole('button', { name: 'Se déconnecter' }).click()
+    await expect(page).toHaveURL(/\/login$/)
   })
 
   test('navigation mobile et ajout au centre', async ({ page }) => {
