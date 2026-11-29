@@ -10,6 +10,10 @@ const { label, shortLabel, canNext, prev, next, query } = useMonth()
 const { formula } = useFormula()
 const { openQuickAdd } = useQuickAdd()
 const { signOut } = useAuth()
+const finance = useFinance()
+const { toast, dismiss } = useToast()
+const { undoLast } = useUndo()
+const { request, answer } = useConfirm()
 
 const showMonth = computed(() => route.meta.month !== false)
 const currentSheet = computed(() => route.path.replace(/\/+$/, '') || '/')
@@ -18,17 +22,21 @@ const help = ref<InstanceType<typeof ShortcutsDialog> | null>(null)
 useHead(() => ({ title: route.meta.sheet ? `${route.meta.sheet} · Mes Finances` : 'Mes Finances' }))
 
 function onKeydown(e: KeyboardEvent) {
-  if (document.querySelector('dialog[open]')) return
+  if (document.querySelector('dialog[open], [role="menu"]')) return
   const action = shortcutFor(e)
   if (!action) return
   e.preventDefault()
-  if (action === 'new') openQuickAdd()
+  if (action === 'undo') undoLast()
+  else if (action === 'new') openQuickAdd()
   else if (action === 'prevMonth' && showMonth.value) prev()
   else if (action === 'nextMonth' && showMonth.value) next()
   else if (action === 'help') help.value?.open()
 }
 
-onMounted(() => window.addEventListener('keydown', onKeydown))
+onMounted(() => {
+  window.addEventListener('keydown', onKeydown)
+  finance.load()
+})
 onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 </script>
 
@@ -66,6 +74,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
     <BottomNav class="foot shell-mobile" :before="MOBILE_NAV.before" :after="MOBILE_NAV.after" :current="currentSheet" :query="query" @ajouter="openQuickAdd" />
 
     <ShortcutsDialog ref="help" />
+    <TransactionDrawer />
+    <ConfirmDialog :request="request" @answer="answer" />
+    <AppToast :message="toast" @dismiss="dismiss" />
   </div>
 </template>
 

@@ -88,9 +88,10 @@ test.describe('bureau, 1440 px', () => {
     await page.keyboard.press('Escape')
     await expect(help).toBeHidden()
 
+    // Sur ordinateur, N ouvre le panneau de saisie sans quitter la page.
     await page.keyboard.press('n')
-    await expect(page).toHaveURL(/\/ajouter\?mois=2026-10$/)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ajouter une opération')
+    await expect(page.getByRole('dialog', { name: 'Nouvelle opération' })).toBeVisible()
+    await expect(page).toHaveURL(/\/budget\?mois=2026-10$/)
   })
 
   test('sur l’Accueil, ] ne dépasse pas le mois en cours', async ({ page }) => {

@@ -8,3 +8,6 @@
 @media (min-width: 768px) {
   .shell-mobile { display: none !important; }
 }
+
+/* Les onglets et la BottomNav passent au-dessus des cellules collantes de la grille (z-index 1 à 3). */
+.foot { z-index: 10; }

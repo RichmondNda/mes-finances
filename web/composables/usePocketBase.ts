@@ -40,6 +40,7 @@ export function useAuth() {
 
   /** Déconnexion puis retour à la page de connexion. */
   async function signOut() {
+    useFinance().reset()
     logout()
     await navigateTo('/login', { replace: true })
   }

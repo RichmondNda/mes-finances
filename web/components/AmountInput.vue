@@ -1,0 +1,46 @@
+<script setup lang="ts">
+// AmountInput : le montant présenté comme une cellule en édition. Saisi positif ; le sens donne le signe.
+// La virgule et le point sont acceptés ; à la sortie du champ, l'affichage se normalise en virgule.
+import { ref } from 'vue'
+import { formatEurInput, parseEur } from '~/utils/money'
+
+const props = defineProps<{ id: string, sens: 'out' | 'in', error?: string }>()
+const model = defineModel<string>({ required: true })
+const input = ref<HTMLInputElement | null>(null)
+
+function normalize() {
+  const cents = parseEur(model.value)
+  if (cents !== null && cents > 0) model.value = formatEurInput(cents)
+}
+
+defineExpose({ focus: () => input.value?.focus(), select: () => input.value?.select() })
+</script>
+
+<template>
+  <div class="mf-field">
+    <label :for="props.id" class="mf-field__label">Montant</label>
+    <div class="mf-amount" :class="{ 'amount--error': error }">
+      <span class="mf-amount__sign" :class="{ 'mf-amount__sign--in': sens === 'in' }" aria-hidden="true">{{ sens === 'in' ? '+' : '−' }}</span>
+      <input
+        :id="props.id"
+        ref="input"
+        v-model="model"
+        class="mf-amount__value mf-num"
+        inputmode="decimal"
+        autocomplete="off"
+        enterkeyhint="done"
+        placeholder="0,00"
+        :aria-invalid="error ? 'true' : undefined"
+        :aria-describedby="error ? `${props.id}-error` : undefined"
+        @blur="normalize"
+      >
+      <span class="mf-amount__unit">€</span>
+    </div>
+    <span v-if="error" :id="`${props.id}-error`" class="mf-field__help mf-field__help--error">{{ error }}</span>
+  </div>
+</template>
+
+<style scoped>
+/* Erreur : le cadre de la cellule passe en `negative`, comme mf-cell--error. */
+.amount--error { border-color: var(--negative); }
+</style>

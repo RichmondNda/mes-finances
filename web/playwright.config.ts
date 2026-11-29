@@ -5,7 +5,7 @@ export default defineConfig({
   reporter: 'list',
   // Une seule base de test partagée : les tests s'exécutent l'un après l'autre.
   workers: 1,
-  use: { baseURL: 'http://127.0.0.1:3123' },
+  use: { baseURL: 'http://127.0.0.1:3123', locale: 'fr-FR', timezoneId: 'Europe/Paris' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     // PocketBase sur une base neuve, qui sert le build statique (npm run build) comme en production.

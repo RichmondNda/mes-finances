@@ -29,4 +29,7 @@ export async function loginAs(page: import('@playwright/test').Page) {
   await page.getByLabel('Mot de passe').fill(TEST_USER.password)
   await page.getByRole('button', { name: 'Se connecter' }).click()
   await page.waitForURL((url) => url.pathname === '/')
+  // La coque est montée : les raccourcis clavier sont actifs.
+  await page.locator('main.content').waitFor()
+  await page.waitForFunction(() => document.querySelector('.mf-sheettabs, .mf-bottomnav') !== null)
 }

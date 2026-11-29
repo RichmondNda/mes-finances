@@ -1,10 +1,13 @@
 /**
- * Ouvre la saisie rapide d'une opération (bouton, touche N, case centrale du mobile).
- * Provisoire jusqu'à l'étape 5 : ouvre la page /ajouter ; le panneau Drawer la remplacera sur bureau.
+ * Ouvre la saisie rapide (bouton, touche N, case centrale du mobile) :
+ * le panneau Drawer sur bureau, la page /ajouter sur mobile.
  */
 export function useQuickAdd() {
-  const route = useRoute()
+  const { openCreate } = useTransactionEditor()
   return {
-    openQuickAdd: () => navigateTo({ path: '/ajouter', query: route.query.mois ? { mois: route.query.mois } : {} }),
+    openQuickAdd: () => {
+      if (import.meta.client && window.matchMedia('(min-width: 768px)').matches) openCreate()
+      else navigateTo('/ajouter')
+    },
   }
 }

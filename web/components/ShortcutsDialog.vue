@@ -57,7 +57,7 @@ defineExpose({ open, close })
 
 <style scoped>
 /* Le <dialog> natif ne sert que de conteneur : l'apparence vient de mf-dialog. */
-.shortcuts { padding: 0; border: 0; background: transparent; width: min(100% - 2 * var(--space-4), 420px); max-width: none; }
+.shortcuts { color: var(--ink); padding: 0; border: 0; background: transparent; width: min(100% - 2 * var(--space-4), 420px); max-width: none; }
 .shortcuts::backdrop { background: var(--scrim); }
 .shortcuts .mf-dialog__title { margin: 0; }
 </style>
