@@ -11,17 +11,20 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "nuxt typecheck",
-    "test:e2e": "playwright test"
+    "test:e2e": "nuxt generate && playwright test",
+    "seed": "node ../pocketbase/seed/seed.mjs"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "5.3.0",
     "@fontsource/ibm-plex-sans": "5.3.0",
     "nuxt": "4.7.0",
+    "pocketbase": "0.29.0",
     "vue": "3.5.46",
     "vue-router": "5.5.3"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
+    "@types/node": "22.20.7",
     "typescript": "6.0.3",
     "vitest": "5.1.2",
     "vue-tsc": "3.3.14"

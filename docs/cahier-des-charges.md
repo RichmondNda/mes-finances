@@ -69,12 +69,18 @@ Navigation : onglets de feuille en bas de l'écran sur bureau (SheetTabs) ; barr
 
 | Collection | Champs |
 | --- | --- |
-| `users` (auth) | `email`, `password`, `currency` (texte, `EUR`), `month_start_day` (nombre, 1), `comfort_threshold` (nombre en centimes, 10000), `theme` (select : `system`, `light`, `dark`) |
+| `users` (auth) | `email`, `password`, `currency` (texte, `EUR`), `month_start_day` (nombre de 1 à 28, 1), `comfort_threshold` (nombre en centimes, 10000), `theme` (select : `system`, `light`, `dark`). Les valeurs par défaut sont posées à la création par `pocketbase/pb_hooks/users_defaults.pb.js`. |
 | `category_groups` | `user` (relation users), `name`, `kind` (select : `income`, `fixed`, `variable`, `saving`), `order` (nombre) |
 | `categories` | `user`, `group` (relation), `name`, `color` (select : `chart-1` à `chart-8`), `order`, `archived` (bool), `goal` (nombre en centimes, facultatif ; pour l'épargne) |
 | `transactions` | `user`, `category` (relation), `date` (date), `amount` (entier, centimes, > 0), `label` (texte, facultatif), `note` (texte, facultatif), `source` (select : `manual`, `import`) ; `created` et `updated` automatiques |
 | `budgets` | `user`, `category` (relation), `month` (texte `AAAA-MM`), `amount` (entier, centimes, ≥ 0) ; **index unique** (`user`, `category`, `month`) |
 | `investment_snapshots` | `user`, `category` (relation, groupe `saving`), `date`, `value` (entier, centimes) |
+
+Toutes les collections métier ont aussi `created` et `updated` automatiques.
+
+Règles d'accès (migrations `pocketbase/pb_migrations/`, vérifiées par `web/tests/integration/isolation.test.ts`) :
+- Collections métier : lecture, modification et suppression réservées au propriétaire (`@request.auth.id != "" && user = @request.auth.id`) ; à la création, `user` doit être l'utilisateur connecté ; un enregistrement ne peut pas être réattribué ; une relation (`group`, `category`) doit pointer vers un enregistrement du même utilisateur.
+- `users` : chacun ne voit et ne modifie que son compte ; création (`createRule`) et suppression (`deleteRule`) fermées, réservées à l'administrateur.
 
 Règles :
 - Le sens d'un montant dépend de `category_groups.kind` : `income` en entrée ; `fixed`, `variable` et `saving` en sortie du solde disponible.
