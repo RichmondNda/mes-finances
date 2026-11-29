@@ -179,7 +179,7 @@ test.describe('bureau, 1440 px', () => {
 
   test('un mois sans opération affiche l’état vide', async ({ page }) => {
     await loginAs(page)
-    await page.goto('/operations?mois=2026-10')
+    await page.goto('/operations?mois=2025-10')
     await expect(page.locator('.mf-empty__title')).toHaveText('Aucune opération en octobre')
     await expect(page.locator('.mf-empty').getByRole('button', { name: 'Ajouter une opération' })).toBeVisible()
   })
@@ -227,7 +227,7 @@ test.describe('mobile, 390 px', () => {
 
   test('un appui sur une ligne ouvre l’édition en plein écran', async ({ page }) => {
     await loginAs(page)
-    await page.getByRole('link', { name: 'Voir les opérations du mois' }).tap()
+    await page.getByRole('link', { name: 'Tout voir' }).tap()
     await bodyRows(page).first().tap()
     const drawer = page.getByRole('dialog', { name: 'Modifier l’opération' })
     await expect(drawer).toBeVisible()

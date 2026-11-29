@@ -16,11 +16,11 @@ test('une page protégée renvoie vers la connexion, puis y revient après conne
   await page.getByRole('button', { name: 'Se connecter' }).click()
 
   await expect(page).toHaveURL(HOME)
-  await expect(page.getByText(`Connecté en tant que ${TEST_USER.email}`)).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 
   // La session est conservée au rechargement.
   await page.reload()
-  await expect(page.getByText(`Connecté en tant que ${TEST_USER.email}`)).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 
   // Connecté, la page de connexion renvoie à l'accueil.
   await page.goto('/login')

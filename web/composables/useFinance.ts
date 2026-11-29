@@ -1,6 +1,6 @@
 import type { RecordSubscription } from 'pocketbase'
 import type {
-  BudgetRecord, CategoryGroupRecord, CategoryRecord, CollectionName, Collections, TransactionRecord,
+  BudgetRecord, CategoryGroupRecord, CategoryRecord, CollectionName, Collections, InvestmentSnapshotRecord, TransactionRecord,
 } from '~/types/pocketbase'
 
 /**
@@ -15,14 +15,18 @@ interface FinanceState {
   categories: CategoryRecord[]
   transactions: TransactionRecord[]
   budgets: BudgetRecord[]
+  snapshots: InvestmentSnapshotRecord[]
+  /** Heure (ms) des dernières données reçues du serveur : chargement ou événement temps réel. */
+  syncedAt: number | null
 }
 
-type ListKey = 'groups' | 'categories' | 'transactions' | 'budgets'
+type ListKey = 'groups' | 'categories' | 'transactions' | 'budgets' | 'snapshots'
 const COLLECTIONS: Record<ListKey, CollectionName> = {
   groups: 'category_groups',
   categories: 'categories',
   transactions: 'transactions',
   budgets: 'budgets',
+  snapshots: 'investment_snapshots',
 }
 
 let loading: Promise<void> | null = null
@@ -42,7 +46,7 @@ export interface BudgetWrites {
 export function useFinance() {
   const pb = usePocketBase()
   const state = useState<FinanceState>('finance', () => ({
-    status: 'idle', error: '', groups: [], categories: [], transactions: [], budgets: [],
+    status: 'idle', error: '', groups: [], categories: [], transactions: [], budgets: [], snapshots: [], syncedAt: null,
   }))
 
   /** Applique un événement temps réel (ou le résultat d'une écriture locale) à une liste. */
@@ -62,6 +66,7 @@ export function useFinance() {
     for (const key of Object.keys(COLLECTIONS) as ListKey[]) {
       const unsub = await pb.collection(COLLECTIONS[key]).subscribe('*', (e: RecordSubscription<Collections[CollectionName]>) => {
         apply(key, e.action as 'create' | 'update' | 'delete', e.record as never)
+        state.value.syncedAt = Date.now()
       })
       unsubscribers.push(unsub)
     }
@@ -71,13 +76,14 @@ export function useFinance() {
     state.value.status = 'loading'
     state.value.error = ''
     try {
-      const [groups, categories, transactions, budgets] = await Promise.all([
+      const [groups, categories, transactions, budgets, snapshots] = await Promise.all([
         pb.collection('category_groups').getFullList({ sort: 'order' }),
         pb.collection('categories').getFullList({ sort: 'order' }),
         pb.collection('transactions').getFullList({ sort: '-date,-created', batch: 1000 }),
         pb.collection('budgets').getFullList({ batch: 1000 }),
+        pb.collection('investment_snapshots').getFullList({ sort: 'date', batch: 1000 }),
       ])
-      Object.assign(state.value, { groups, categories, transactions, budgets, status: 'ready' })
+      Object.assign(state.value, { groups, categories, transactions, budgets, snapshots, syncedAt: Date.now(), status: 'ready' })
       subscribeAll().catch((err) => console.error('Synchronisation en temps réel impossible', err))
     } catch (err) {
       state.value.status = 'error'
@@ -97,7 +103,7 @@ export function useFinance() {
     for (const u of unsubscribers) u().catch(() => {})
     unsubscribers = []
     loading = null
-    Object.assign(state.value, { status: 'idle', error: '', groups: [], categories: [], transactions: [], budgets: [] })
+    Object.assign(state.value, { status: 'idle', error: '', groups: [], categories: [], transactions: [], budgets: [], snapshots: [], syncedAt: null })
   }
 
   const userId = () => pb.authStore.record!.id
