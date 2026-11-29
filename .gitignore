@@ -1,0 +1,28 @@
+# dépendances et builds
+node_modules/
+web/.nuxt/
+web/.output/
+web/.data/
+web/dist
+coverage/
+
+# PocketBase : binaire téléchargé par pocketbase/get.sh, données locales
+pocketbase/pocketbase
+pocketbase/pb_data/
+pocketbase/*.zip
+
+# fichiers Excel réels de l'utilisateur (ne jamais committer)
+*.xlsx
+!web/tests/fixtures/*.xlsx
+
+# captures Playwright et rapports
+web/tests/captures/
+web/test-results/
+web/playwright-report/
+
+# environnement et éditeurs
+.env
+.env.*
+.DS_Store
+.idea/
+.vscode/
