@@ -1,0 +1,334 @@
+{
+  "_comment": "Jeu d'essai : novembre 2026, chiffres des maquettes (maquettes/Budget.dc.html, Main.dc.html). Montants en centimes. « Autres revenus » remplace « Apport familial » des maquettes, qui est une dépense pour l'utilisateur.",
+  "month": "2026-11",
+  "expected": {
+    "income": 251300,
+    "expenses": 138607,
+    "saving": 85000,
+    "balance": 27693
+  },
+  "groups": [
+    {
+      "name": "Revenus",
+      "kind": "income",
+      "order": 1,
+      "categories": [
+        {
+          "name": "Salaire net",
+          "color": "chart-1",
+          "order": 1,
+          "budget": 226300,
+          "transactions": [
+            {
+              "day": 27,
+              "label": "Salaire novembre",
+              "amount": 226300
+            }
+          ]
+        },
+        {
+          "name": "Autres revenus",
+          "color": "chart-4",
+          "order": 2,
+          "budget": 25000,
+          "transactions": [
+            {
+              "day": 5,
+              "label": "Remboursement",
+              "amount": 25000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dépenses fixes",
+      "kind": "fixed",
+      "order": 2,
+      "categories": [
+        {
+          "name": "Loyer",
+          "color": "chart-8",
+          "order": 1,
+          "budget": 77000,
+          "transactions": [
+            {
+              "day": 5,
+              "label": "Loyer novembre",
+              "amount": 77000
+            }
+          ]
+        },
+        {
+          "name": "Énergie",
+          "color": "chart-8",
+          "order": 2,
+          "budget": 4500,
+          "transactions": [
+            {
+              "day": 10,
+              "label": "EDF",
+              "amount": 4280
+            }
+          ]
+        },
+        {
+          "name": "Internet et mobile",
+          "color": "chart-4",
+          "order": 3,
+          "budget": 3498,
+          "transactions": [
+            {
+              "day": 8,
+              "label": "Box internet",
+              "amount": 2499
+            },
+            {
+              "day": 12,
+              "label": "Forfait mobile",
+              "amount": 999
+            }
+          ]
+        },
+        {
+          "name": "Navigo",
+          "color": "chart-3",
+          "order": 4,
+          "budget": 8640,
+          "transactions": [
+            {
+              "day": 25,
+              "label": "Navigo",
+              "amount": 8640
+            }
+          ]
+        },
+        {
+          "name": "Abonnements",
+          "color": "chart-4",
+          "order": 5,
+          "budget": 2499,
+          "transactions": [
+            {
+              "day": 3,
+              "label": "Spotify",
+              "amount": 699
+            },
+            {
+              "day": 15,
+              "label": "Stockage en ligne",
+              "amount": 451
+            },
+            {
+              "day": 22,
+              "label": "Netflix",
+              "amount": 1349
+            }
+          ]
+        },
+        {
+          "name": "Salle de sport",
+          "color": "chart-5",
+          "order": 6,
+          "budget": 3000,
+          "transactions": [
+            {
+              "day": 2,
+              "label": "Salle de sport",
+              "amount": 3000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dépenses variables",
+      "kind": "variable",
+      "order": 3,
+      "categories": [
+        {
+          "name": "Alimentation",
+          "color": "chart-2",
+          "order": 1,
+          "budget": 25000,
+          "transactions": [
+            {
+              "day": 1,
+              "label": "Boulangerie",
+              "amount": 420
+            },
+            {
+              "day": 2,
+              "label": "Marché",
+              "amount": 1260
+            },
+            {
+              "day": 4,
+              "label": "Monoprix",
+              "amount": 1845
+            },
+            {
+              "day": 6,
+              "label": "Boulangerie",
+              "amount": 380
+            },
+            {
+              "day": 7,
+              "label": "Primeur",
+              "amount": 935
+            },
+            {
+              "day": 9,
+              "label": "Lidl",
+              "amount": 2170
+            },
+            {
+              "day": 11,
+              "label": "Boulangerie",
+              "amount": 420
+            },
+            {
+              "day": 13,
+              "label": "Picard",
+              "amount": 1190
+            },
+            {
+              "day": 14,
+              "label": "Marché",
+              "amount": 840
+            },
+            {
+              "day": 16,
+              "label": "Boulangerie",
+              "amount": 390
+            },
+            {
+              "day": 18,
+              "label": "Carrefour City",
+              "amount": 725
+            },
+            {
+              "day": 20,
+              "label": "Fromagerie",
+              "amount": 580
+            },
+            {
+              "day": 21,
+              "label": "Boulangerie",
+              "amount": 255
+            },
+            {
+              "day": 28,
+              "label": "Courses Leclerc",
+              "amount": 5430
+            }
+          ]
+        },
+        {
+          "name": "Restaurants et sorties",
+          "color": "chart-6",
+          "order": 2,
+          "budget": 10000,
+          "transactions": [
+            {
+              "day": 7,
+              "label": "Cinéma",
+              "amount": 1150
+            },
+            {
+              "day": 12,
+              "label": "Déjeuner",
+              "amount": 1650
+            },
+            {
+              "day": 15,
+              "label": "Café",
+              "amount": 400
+            },
+            {
+              "day": 19,
+              "label": "Concert",
+              "amount": 2200
+            },
+            {
+              "day": 26,
+              "label": "Dîner Le Lieu Unique",
+              "amount": 3800
+            }
+          ]
+        },
+        {
+          "name": "Shopping",
+          "color": "chart-7",
+          "order": 3,
+          "budget": 12000,
+          "transactions": [
+            {
+              "day": 8,
+              "label": "Vêtements",
+              "amount": 8990
+            },
+            {
+              "day": 17,
+              "label": "Librairie",
+              "amount": 4660
+            }
+          ]
+        },
+        {
+          "name": "Santé",
+          "color": "chart-5",
+          "order": 4,
+          "budget": 3000,
+          "transactions": []
+        }
+      ]
+    },
+    {
+      "name": "Épargne et investissements",
+      "kind": "saving",
+      "order": 4,
+      "categories": [
+        {
+          "name": "Livret A",
+          "color": "chart-1",
+          "order": 1,
+          "budget": 50000,
+          "transactions": [
+            {
+              "day": 1,
+              "label": "Virement Livret A",
+              "amount": 50000
+            }
+          ]
+        },
+        {
+          "name": "PEA",
+          "color": "chart-2",
+          "order": 2,
+          "budget": 20000,
+          "transactions": [
+            {
+              "day": 3,
+              "label": "Versement PEA",
+              "amount": 20000
+            }
+          ]
+        },
+        {
+          "name": "Compte-titres",
+          "color": "chart-4",
+          "order": 3,
+          "budget": 15000,
+          "transactions": [
+            {
+              "day": 3,
+              "label": "Versement compte-titres",
+              "amount": 15000
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
