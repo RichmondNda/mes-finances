@@ -5,7 +5,7 @@
 import { lineChart, PLOT } from '~/utils/chart'
 import { formatEur } from '~/utils/money'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   /** Constat (« Le solde remonte depuis septembre… »), pas le sujet. */
   title: string
   /** Mesure et période. */
@@ -21,9 +21,19 @@ const props = defineProps<{
   /** Texte du seuil (« Seuil de confort 100 € »). */
   thresholdLabel?: string
   loading?: boolean
-}>()
+  /** Série de comparaison (versé cumulé), en pointillés `border-strong`. */
+  compare?: number[]
+  /** Légende (deux codes visuels ou plus) : libellés de la série et de la comparaison. */
+  legend?: { value: string, compare: string }
+  /** Points sur la courbe (Accueil) ; sans points pour le patrimoine (maquette Épargne). */
+  dots?: boolean
+  /** L'échelle part-elle de zéro ? */
+  includeZero?: boolean
+  /** Étiqueter le point le plus bas (en plus du dernier). */
+  labelLow?: boolean
+}>(), { threshold: null, thresholdLabel: '', loading: false, compare: undefined, legend: undefined, dots: true, includeZero: true, labelLow: true })
 
-const chart = computed(() => lineChart(props.values, props.threshold ?? null))
+const chart = computed(() => lineChart(props.values, props.threshold ?? null, { compare: props.compare, includeZero: props.includeZero }))
 const whole = (cents: number) => formatEur(cents, { whole: true })
 const tick = (cents: number) => formatEur(cents, { whole: true, unit: false })
 
@@ -38,7 +48,7 @@ const labelled = computed(() => {
   const out: (typeof last & { anchor: 'end' | 'middle', dx: number, dy: number })[] = [
     { ...last, anchor: 'end', dx: -6, dy: last.y < 30 ? 20 : -12 },
   ]
-  if (lowI !== lastI && pts.length > 2) {
+  if (props.labelLow && lowI !== lastI && pts.length > 2) {
     const p = pts[lowI]!
     out.push({ ...p, anchor: 'middle', dx: 0, dy: p.y < 30 ? 20 : -10 })
   }
@@ -55,7 +65,11 @@ const labelled = computed(() => {
     </template>
     <template v-else>
       <span class="mf-chart__title">{{ title }}</span>
-      <span class="mf-chart__sub">{{ sub }}</span>
+      <span v-if="sub" class="mf-chart__sub">{{ sub }}</span>
+      <div v-if="legend" class="mf-legend">
+        <span><i class="chart__key-value" />{{ legend.value }}</span>
+        <span><i class="chart__key-compare" />{{ legend.compare }}</span>
+      </div>
       <svg :viewBox="`0 0 ${PLOT.width} ${PLOT.height}`" role="img" :aria-label="description">
         <template v-for="t in chart.ticks" :key="t.value">
           <line v-if="t.y !== chart.thresholdY" class="c-grid" :x1="PLOT.left" :x2="PLOT.right" :y1="t.y" :y2="t.y" />
@@ -65,10 +79,13 @@ const labelled = computed(() => {
           <line class="c-threshold" :x1="PLOT.left" :x2="PLOT.right" :y1="chart.thresholdY" :y2="chart.thresholdY" />
           <text class="c-warn" :x="PLOT.left + 111" :y="chart.thresholdY - 6">{{ thresholdLabel }}</text>
         </template>
+        <path v-if="chart.compareLine" class="c-plan" :d="chart.compareLine" />
         <path class="c-area" :d="chart.area" />
         <path class="c-line" :d="chart.line" />
-        <path v-if="chart.dots" class="c-dot" :d="chart.dots" />
-        <path v-if="chart.lowDots" class="c-dot c-dot--low" :d="chart.lowDots" />
+        <template v-if="dots">
+          <path v-if="chart.dots" class="c-dot" :d="chart.dots" />
+          <path v-if="chart.lowDots" class="c-dot c-dot--low" :d="chart.lowDots" />
+        </template>
         <text
           v-for="p in labelled"
           :key="`l${p.x}`"
@@ -87,4 +104,7 @@ const labelled = computed(() => {
 .chart__skel-title { width: 60%; }
 .chart__skel-sub { width: 40%; }
 .chart__skel-plot { width: 100%; aspect-ratio: 640 / 220; height: auto; }
+/* Légende de la maquette Épargne : aplat `brand` (valeur), contour pointillé `border-strong` (versé). */
+.chart__key-value { background: var(--brand); }
+.chart__key-compare { border: 1.25px dashed var(--border-strong); }
 </style>

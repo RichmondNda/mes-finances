@@ -9,6 +9,8 @@ declare module '#app' {
      * on peut préparer les mois suivants), ou false (pas de sélecteur, par exemple Import).
      */
     month?: 'past' | 'future' | false
+    /** Feuille sur 12 mois (Historique) : le sélecteur affiche la période qui finit au mois choisi. */
+    period?: boolean
   }
 }
 

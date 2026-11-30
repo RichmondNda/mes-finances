@@ -4,9 +4,13 @@
 import ShortcutsDialog from '~/components/ShortcutsDialog.vue'
 import { shortcutFor } from '~/utils/shortcuts'
 import { MOBILE_NAV, SHEETS } from '~/utils/navigation'
+import { periodLabel } from '~/utils/history'
 
 const route = useRoute()
-const { label, shortLabel, canNext, prev, next, query } = useMonth()
+const { label: monthLabel, shortLabel: monthShort, month, canNext, prev, next, query } = useMonth()
+// Feuille sur une période (Historique) : le sélecteur affiche les 12 mois qui finissent au mois choisi.
+const label = computed(() => (route.meta.period ? periodLabel(month.value) : monthLabel.value))
+const shortLabel = computed(() => (route.meta.period ? periodLabel(month.value, true) : monthShort.value))
 const { formula } = useFormula()
 const { openQuickAdd } = useQuickAdd()
 const { signOut } = useAuth()
