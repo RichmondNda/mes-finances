@@ -36,6 +36,8 @@ export function useAuth() {
   function logout() {
     pb.realtime.unsubscribe()
     pb.authStore.clear()
+    // Les réponses gardées pour la lecture hors ligne ne doivent pas survivre à la session.
+    if (import.meta.client && 'caches' in window) caches.delete('mf-api').catch(() => {})
   }
 
   /** Déconnexion puis retour à la page de connexion. */
