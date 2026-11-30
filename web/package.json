@@ -20,7 +20,8 @@
     "nuxt": "4.7.0",
     "pocketbase": "0.29.0",
     "vue": "3.5.46",
-    "vue-router": "5.5.3"
+    "vue-router": "5.5.3",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",

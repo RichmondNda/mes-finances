@@ -78,7 +78,7 @@ const tx = (category, date, amount, label) => {
 for (const g of data.groups) {
   const group = await create('category_groups', { user: user.id, name: g.name, kind: g.kind, order: g.order })
   for (const c of g.categories) {
-    const cat = await create('categories', { user: user.id, group: group.id, name: c.name, color: c.color, order: c.order })
+    const cat = await create('categories', { user: user.id, group: group.id, name: c.name, color: c.color, order: c.order, goal: history.goals[c.name] ?? 0 })
     catIds.set(c.name, cat.id)
     later('POST', '/api/collections/budgets/records', { user: user.id, category: cat.id, month: data.month, amount: c.budget })
     // Le même prévu sur chacun des mois d'historique.

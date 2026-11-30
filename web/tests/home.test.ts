@@ -165,10 +165,11 @@ describe('patrimoine épargné', () => {
     ])
     expect({ paid: p.paid, value: p.value, gain: p.gain }).toEqual(h.expected.savings)
   })
-  it('sans valorisation à la fin du mois, la valeur est le versé', () => {
+  it('suit le mois affiché (octobre : relevés de fin octobre)', () => {
     const p = savingsSummary(h.data, OCT)
-    expect(p.rows.every((r) => r.value === r.paid && r.valuedOn === null)).toBe(true)
     expect(p.paid).toBe(1635000 - 85000)
+    expect(p.gain).toBe(h.expected.savingsByMonth.gains[10])
+    expect(p.rows.find((r) => r.name === 'PEA')!.valuedOn).toBe('2026-10-31')
   })
 })
 

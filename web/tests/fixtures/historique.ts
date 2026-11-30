@@ -9,7 +9,7 @@ type S = Pick<InvestmentSnapshotRecord, 'category' | 'date' | 'value'>
 
 export const expected = history.expected
 export const groups = nov.groups
-export const categories = nov.categories
+export const categories = nov.categories.map((c) => ({ ...c, goal: (history.goals as Record<string, number>)[c.name] ?? 0 }))
 export const budgets = [...nov.budgets]
 export const transactions: T[] = nov.transactions.map((t) => ({ ...t, created: '' }))
 export const snapshots: S[] = history.snapshots.map((s) => ({ category: nov.cat(s.category), date: `${s.date} 12:00:00.000Z`, value: s.value }))

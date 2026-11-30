@@ -3,10 +3,10 @@
  * variations, alertes, dépenses variables, dernières opérations, courbe du solde et patrimoine.
  * Fonctions pures, montants en centimes.
  */
-import type { CategoryGroupRecord, CategoryRecord, ChartColor, GroupKind, InvestmentSnapshotRecord, TransactionRecord } from '~/types/pocketbase'
+import type { CategoryGroupRecord, CategoryRecord, ChartColor, GroupKind, TransactionRecord } from '~/types/pocketbase'
 import { monthSummary, type BudgetData, type MonthSummary } from './budget'
 import type { FormulaPart } from '~/components/FormulaBar.vue'
-import { addMonths, dateDay, monthBounds, monthLabel, monthName, monthNameShort, monthOfDate, rolling12, type MonthKey } from './dates'
+import { addMonths, dateDay, monthLabel, monthName, monthNameShort, monthOfDate, rolling12, type MonthKey } from './dates'
 import { formatEur, formatPct } from './money'
 import type { BudgetSheet, SheetLine, SheetTotal } from './sheet'
 import { compareTransactions } from './transactions'
@@ -251,62 +251,8 @@ export function balanceAria(series: MonthSummary[], threshold: number): string {
 /** Mois précédent du mois affiché, pour les variations. */
 export const previousMonth = (month: MonthKey) => addMonths(month, -1)
 
-// Patrimoine ---------------------------------------------------------------------------------
-
-type SavingCat = Pick<CategoryRecord, 'id' | 'group' | 'name' | 'color' | 'order' | 'archived'>
-type SnapshotLike = Pick<InvestmentSnapshotRecord, 'category' | 'date' | 'value'>
-
-export interface SavingRow {
-  categoryId: string
-  name: string
-  color: ChartColor
-  /** Total versé jusqu'à la fin du mois affiché. */
-  paid: number
-  /** Dernière valorisation à la fin du mois ; à défaut, le total versé. */
-  value: number
-  gain: number
-  /** Date de la valorisation utilisée ; null si la valeur est le versé. */
-  valuedOn: string | null
-}
-
-export interface SavingsSummary {
-  rows: SavingRow[]
-  paid: number
-  value: number
-  gain: number
-}
-
-/** Patrimoine épargné à la fin du mois : versé, valeur et plus-value par support. */
-export function savingsSummary(
-  data: { groups: GroupLike[], categories: SavingCat[], transactions: Pick<TransactionRecord, 'category' | 'date' | 'amount'>[], snapshots: SnapshotLike[] },
-  month: MonthKey, startDay = 1,
-): SavingsSummary {
-  const { to } = monthBounds(month, startDay)
-  const savingGroups = new Set(data.groups.filter((g) => g.kind === 'saving').map((g) => g.id))
-  const cats = data.categories.filter((c) => savingGroups.has(c.group)).sort((a, b) => a.order - b.order)
-  const paid: Record<string, number> = {}
-  for (const t of data.transactions) {
-    if (dateDay(t.date) <= to) paid[t.category] = (paid[t.category] ?? 0) + t.amount
-  }
-  const latest: Record<string, SnapshotLike> = {}
-  for (const s of data.snapshots) {
-    const d = dateDay(s.date)
-    if (d > to) continue
-    const cur = latest[s.category]
-    if (!cur || dateDay(cur.date) <= d) latest[s.category] = s
-  }
-  const rows: SavingRow[] = []
-  for (const c of cats) {
-    const p = paid[c.id] ?? 0
-    const snap = latest[c.id]
-    // Une ligne archivée sans argent placé n'a rien à montrer.
-    if (c.archived && p === 0 && !snap) continue
-    const value = snap ? snap.value : p
-    rows.push({ categoryId: c.id, name: c.name, color: c.color, paid: p, value, gain: value - p, valuedOn: snap ? dateDay(snap.date) : null })
-  }
-  const sum = (k: 'paid' | 'value' | 'gain') => rows.reduce((s, r) => s + r[k], 0)
-  return { rows, paid: sum('paid'), value: sum('value'), gain: sum('gain') }
-}
+// Patrimoine : calculé par utils/savings.ts (page Épargne), repris ici pour l'Accueil.
+export { savingsSummary, type SavingRow, type SavingsSummary } from './savings'
 
 // Barre de formule ---------------------------------------------------------------------------
 

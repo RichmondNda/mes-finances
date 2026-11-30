@@ -34,7 +34,7 @@ let unsubscribers: (() => Promise<void>)[] = []
 
 export type NewTransaction = Pick<TransactionRecord, 'category' | 'date' | 'amount' | 'label' | 'note' | 'source'>
 export type NewCategory = Pick<CategoryRecord, 'group' | 'name' | 'color' | 'order'>
-export type CategoryChanges = Partial<Pick<CategoryRecord, 'name' | 'color' | 'order' | 'archived'>>
+export type CategoryChanges = Partial<Pick<CategoryRecord, 'name' | 'color' | 'order' | 'archived' | 'goal'>>
 
 /** Écritures de prévus, envoyées en un seul lot (tout ou rien). */
 export interface BudgetWrites {
@@ -176,6 +176,21 @@ export function useFinance() {
     return recs
   }
 
+  /**
+   * Relevé de valeur d'un support (page Épargne) : met à jour le relevé du même jour s'il existe,
+   * sinon en crée un. L'objectif du support est modifié dans le même lot (tout ou rien).
+   */
+  async function saveValuation(input: { category: string, date: string, value: number, goal?: number }) {
+    const existing = state.value.snapshots.find((s) => s.category === input.category && s.date.slice(0, 10) === input.date.slice(0, 10))
+    const batch = pb.createBatch()
+    if (existing) batch.collection('investment_snapshots').update(existing.id, { value: input.value })
+    else batch.collection('investment_snapshots').create({ user: userId(), category: input.category, date: input.date, value: input.value })
+    if (input.goal !== undefined) batch.collection('categories').update(input.category, { goal: input.goal })
+    const [snap, cat] = await batch.send()
+    apply('snapshots', existing ? 'update' : 'create', snap!.body as InvestmentSnapshotRecord)
+    if (cat) apply('categories', 'update', cat.body as CategoryRecord)
+  }
+
   async function deleteCategory(id: string) {
     await pb.collection('categories').delete(id)
     const c = state.value.categories.find((x) => x.id === id)
@@ -190,6 +205,7 @@ export function useFinance() {
     createCategory,
     updateCategories,
     deleteCategory,
+    saveValuation,
     createTransaction,
     updateTransaction,
     deleteTransactions,

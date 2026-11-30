@@ -91,7 +91,7 @@ Règles :
 - Le sens d'un montant dépend de `category_groups.kind` : `income` en entrée ; `fixed`, `variable` et `saving` en sortie du solde disponible.
 - Un versement d'épargne est une transaction d'une catégorie `saving` : il réduit le solde disponible et augmente le patrimoine.
 - Une catégorie déjà utilisée ne se supprime pas, elle s'archive.
-- Valeur d'un support d'épargne = dernier snapshot ; à défaut, total versé.
+- Valeur d'un support d'épargne = dernier snapshot + versements postérieurs à ce snapshot ; à défaut de snapshot, total versé. L'objectif (`goal`) d'un support se saisit dans le panneau « Mettre à jour une valeur » de la page Épargne.
 
 ## Calculs (fonctions pures dans `utils/budget.ts`, testées)
 

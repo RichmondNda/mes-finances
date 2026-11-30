@@ -1,5 +1,5 @@
 {
- "_comment": "Historique de test : décembre 2025 à octobre 2026, totaux de maquettes/Historique.dc.html (revenus, dépenses, épargne par mois). Une opération de synthèse par catégorie et par mois, le 15. « reprise » : épargne existante avant décembre 2025, versée en novembre 2025 et compensée par un revenu pour que ce mois-là ait un solde nul. « snapshots » : valeurs des supports au 28/11/2026 (maquettes/Main.dc.html, Patrimoine épargné). Montants en centimes.",
+ "_comment": "Historique de test : décembre 2025 à octobre 2026, totaux de maquettes/Historique.dc.html (revenus, dépenses, épargne par mois). Une opération de synthèse par catégorie et par mois, le 15. « reprise » : épargne existante avant décembre 2025, versée en novembre 2025 et compensée par un revenu pour que ce mois-là ait un solde nul. « snapshots » : relevés de valeur. Livret A : intérêts au 31/12/2025 ; sa valeur suit ensuite les versements (relevé + versements postérieurs). PEA et compte-titres : un relevé en fin de mois, le dernier le 28/11/2026. Plus-values totales de maquettes/Epargne.dc.html ; valeurs de novembre de maquettes/Main.dc.html. Montants en centimes. « goals » : objectifs des supports (maquettes/Epargne.dc.html).",
  "budgetsFrom": "2026-11",
  "months": [
   {
@@ -236,8 +236,118 @@
  "snapshots": [
   {
    "category": "Livret A",
-   "date": "2026-11-28",
-   "value": 951680
+   "date": "2025-12-31",
+   "value": 409180
+  },
+  {
+   "category": "PEA",
+   "date": "2025-12-31",
+   "value": 177119
+  },
+  {
+   "category": "Compte-titres",
+   "date": "2025-12-31",
+   "value": 86701
+  },
+  {
+   "category": "PEA",
+   "date": "2026-01-31",
+   "value": 211718
+  },
+  {
+   "category": "Compte-titres",
+   "date": "2026-01-31",
+   "value": 101702
+  },
+  {
+   "category": "PEA",
+   "date": "2026-02-28",
+   "value": 238018
+  },
+  {
+   "category": "Compte-titres",
+   "date": "2026-02-28",
+   "value": 115002
+  },
+  {
+   "category": "PEA",
+   "date": "2026-03-31",
+   "value": 262517
+  },
+  {
+   "category": "Compte-titres",
+   "date": "2026-03-31",
+   "value": 123403
+  },
+  {
+   "category": "PEA",
+   "date": "2026-04-30",
+   "value": 306916
+  },
+  {
+   "category": "Compte-titres",
+   "date": "2026-04-30",
+   "value": 141804
+  },
+  {
+   "category": "PEA",
+   "date": "2026-05-31",
+   "value": 310915
+  },
+  {
+   "category": "Compte-titres",
+   "date": "2026-05-31",
+   "value": 143905
+  },
+  {
+   "category": "PEA",
+   "date": "2026-06-30",
+   "value": 352214
+  },
+  {
+   "category": "Compte-titres",
+   "date": "2026-06-30",
+   "value": 158806
+  },
+  {
+   "category": "PEA",
+   "date": "2026-07-31",
+   "value": 389513
+  },
+  {
+   "category": "Compte-titres",
+   "date": "2026-07-31",
+   "value": 173707
+  },
+  {
+   "category": "PEA",
+   "date": "2026-08-31",
+   "value": 409012
+  },
+  {
+   "category": "Compte-titres",
+   "date": "2026-08-31",
+   "value": 186308
+  },
+  {
+   "category": "PEA",
+   "date": "2026-09-30",
+   "value": 448612
+  },
+  {
+   "category": "Compte-titres",
+   "date": "2026-09-30",
+   "value": 198908
+  },
+  {
+   "category": "PEA",
+   "date": "2026-10-31",
+   "value": 476911
+  },
+  {
+   "category": "Compte-titres",
+   "date": "2026-10-31",
+   "value": 208409
   },
   {
    "category": "PEA",
@@ -275,6 +385,28 @@
    3174,
    15895,
    27693
-  ]
+  ],
+  "savingsByMonth": {
+   "value_first": 673000,
+   "paid_first": 669000,
+   "gains": [
+    4000,
+    6200,
+    3500,
+    9000,
+    14000,
+    12000,
+    21000,
+    26000,
+    18000,
+    30000,
+    37000,
+    43350
+   ]
+  }
+ },
+ "goals": {
+  "Livret A": 1150000,
+  "PEA": 1000000
  }
 }
