@@ -1,0 +1,22 @@
+# Seuls web/ et pocketbase/ (sans binaire ni données) servent à construire l'image.
+.git
+.github
+.claude
+docs
+design-system
+maquettes
+**/node_modules
+web/.nuxt
+web/.output
+web/.data
+web/.pb-test
+web/dist
+web/test-results
+web/playwright-report
+web/tests/captures
+pocketbase/pocketbase
+pocketbase/pb_data
+pocketbase/seed
+**/*.xlsx
+.env
+.env.*
