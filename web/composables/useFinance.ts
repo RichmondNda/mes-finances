@@ -2,6 +2,7 @@ import type { RecordSubscription } from 'pocketbase'
 import type {
   BudgetRecord, CategoryGroupRecord, CategoryRecord, CollectionName, Collections, InvestmentSnapshotRecord, TransactionRecord,
 } from '~/types/pocketbase'
+import type { ImportPlan } from '~/utils/import'
 
 /**
  * Données de l'utilisateur, chargées une fois puis tenues à jour en temps réel :
@@ -191,6 +192,46 @@ export function useFinance() {
     if (cat) apply('categories', 'update', cat.body as CategoryRecord)
   }
 
+  /**
+   * Import du fichier Excel : groupes, lignes, opérations remplacées, prévus, opérations de synthèse,
+   * dans cet ordre. Envoyé par lots de 200 écritures au plus (limite du serveur) : chaque lot est
+   * tout ou rien, et l'import est rejouable si un lot échoue en route.
+   */
+  async function runImport(plan: ImportPlan, onProgress?: (done: number, total: number) => void) {
+    type Op = { key: ListKey, action: 'create' | 'update' | 'delete', id?: string, data?: Record<string, unknown> }
+    const user = userId()
+    const ops: Op[] = [
+      ...plan.groups.map((g): Op => ({ key: 'groups', action: 'create', data: { ...g, user } })),
+      ...plan.categories.map((c): Op => ({ key: 'categories', action: 'create', data: { ...c, archived: false, goal: 0, user } })),
+      ...plan.transactions.delete.map((id): Op => ({ key: 'transactions', action: 'delete', id })),
+      ...plan.budgets.update.map((b): Op => ({ key: 'budgets', action: 'update', id: b.id, data: { amount: b.amount } })),
+      ...plan.budgets.create.map((b): Op => ({ key: 'budgets', action: 'create', data: { ...b, user } })),
+      ...plan.transactions.create.map((t): Op => ({ key: 'transactions', action: 'create', data: { ...t, user } })),
+    ]
+    const SIZE = 200
+    for (let i = 0; i < ops.length; i += SIZE) {
+      const chunk = ops.slice(i, i + SIZE)
+      const batch = pb.createBatch()
+      for (const op of chunk) {
+        const col = batch.collection(COLLECTIONS[op.key])
+        if (op.action === 'create') col.create(op.data!)
+        else if (op.action === 'update') col.update(op.id!, op.data!)
+        else col.delete(op.id!)
+      }
+      const results = await batch.send()
+      chunk.forEach((op, k) => {
+        if (op.action === 'delete') {
+          const rec = (state.value[op.key] as { id: string }[]).find((r) => r.id === op.id)
+          if (rec) apply(op.key, 'delete', rec as never)
+        } else {
+          apply(op.key, op.action, results[k]!.body as never)
+        }
+      })
+      onProgress?.(Math.min(i + SIZE, ops.length), ops.length)
+    }
+    state.value.syncedAt = Date.now()
+  }
+
   async function deleteCategory(id: string) {
     await pb.collection('categories').delete(id)
     const c = state.value.categories.find((x) => x.id === id)
@@ -206,6 +247,7 @@ export function useFinance() {
     updateCategories,
     deleteCategory,
     saveValuation,
+    runImport,
     createTransaction,
     updateTransaction,
     deleteTransactions,

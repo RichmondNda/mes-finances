@@ -1,4 +1,5 @@
 import type { XSheet } from '~/utils/export'
+import type { Cell } from '~/utils/import'
 
 /**
  * Écrit et télécharge un fichier .xlsx avec SheetJS, chargé à la demande (il pèse plusieurs
@@ -32,5 +33,18 @@ export function useXlsx() {
     }
   }
 
-  return { download, busy }
+  /**
+   * Lit un classeur choisi par l'utilisateur. Renvoie le nom des feuilles et, pour chacune,
+   * ses lignes de cellules brutes (nombres, textes ; les dates restent des numéros de série).
+   */
+  async function read(file: File): Promise<{ sheets: string[], rows: (sheet: string) => Cell[][] }> {
+    const XLSX = await import('xlsx')
+    const book = XLSX.read(await file.arrayBuffer(), { type: 'array' })
+    return {
+      sheets: book.SheetNames,
+      rows: (sheet) => XLSX.utils.sheet_to_json<Cell[]>(book.Sheets[sheet]!, { header: 1, raw: true, defval: null }),
+    }
+  }
+
+  return { download, read, busy }
 }

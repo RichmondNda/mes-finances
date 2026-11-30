@@ -44,7 +44,10 @@ Chaque étape se termine par : tests au vert, courte démonstration, validation 
 ## Étape 9 — Import Excel
 - ImportWizard en 3 étapes (voir le cahier des charges) ; tests sur un fichier d'exemple reproduisant la structure du fichier de l'utilisateur.
 - **Acceptation** : l'import du vrai fichier redonne les totaux mensuels du fichier, au centime près.
-- **Reportée** (décision du 30/11/2026) : l'application démarre sans reprise de l'historique Excel. L'import sera fait plus tard, avec le fichier réel.
+- **Reprise** le 30/11/2026, avec le fichier réel (feuille « Budget mensuel », nov. 2025 → juin 2027). Décisions :
+  - mois en cours et à venir : prévu seulement, modifiable ensuite dans le Budget ;
+  - un total saisi à la main sans ligne détaillée (75 € de dépenses occasionnelles en février 2026) se range sur une ligne depuis l'étape Vérification ;
+  - le groupe d'une ligne se choisit à l'étape Correspondance (« Argent Famille » en dépenses variables).
 
 ## Étape 10 — PWA, déploiement et sauvegardes
 - PWA : manifeste, icône (monogramme : cellule sélectionnée avec poignée, vert `#107c41`), cache de lecture.
