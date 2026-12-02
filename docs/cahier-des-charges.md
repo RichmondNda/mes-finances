@@ -25,6 +25,8 @@ Hors périmètre : connexion bancaire, multi-utilisateurs, multi-devises, cours 
 
 Navigation : onglets de feuille en bas de l'écran sur bureau (SheetTabs) ; barre de cinq cases sur mobile (BottomNav), avec l'ajout au centre.
 
+Choix du mois (MonthPicker) : les flèches avancent ou reculent d'un mois. Un clic sur le libellé ouvre un panneau avec l'année (et ses flèches) et la grille des 12 mois, pour aller à n'importe quel mois en deux clics. Les mois futurs ne sont proposés que sur l'écran Budget.
+
 ### Accueil
 - Barre de formule : `= Revenus − Dépenses − Épargne` avec les valeurs.
 - Cellules nommées (KpiCard) : solde disponible (héros), revenus, dépenses, épargne, reste à dépenser ; chacune avec sa variation par rapport au mois précédent.
@@ -36,13 +38,16 @@ Navigation : onglets de feuille en bas de l'écran sur bureau (SheetTabs) ; barr
 - Grille complète groupée : Revenus, Dépenses fixes, Dépenses variables, Épargne et investissements, chaque groupe suivi de sa ligne de total.
 - Colonnes : Prévu, Réel, Écart (positif = favorable), Consommé.
 - Le prévu se modifie directement dans la cellule (état édition de CellStates).
+- Le réel se modifie aussi dans la cellule (Entrée, F2, double-clic ou un chiffre tapé). La valeur tapée est le **nouveau total** du mois. Le réel restant la somme des opérations, la différence devient une opération « Ajustement », datée d'aujourd'hui si le jour tombe dans le mois affiché, sinon du dernier jour du mois (mois passé) ou du premier (mois futur). Une baisse n'est possible que sur l'épargne, où elle devient un retrait. Pour une dépense ou un revenu, une baisse est refusée avec un message (il faut modifier ou supprimer l'opération concernée). L'ajustement est annulable.
+- Chaque groupe a une couleur, choisie parmi les 8 du design system (bouton « Couleur du groupe » sur son en-tête). Par défaut, c'est celle du type : vert pour les revenus, bleu pour les fixes, ambre pour les variables, violet pour l'épargne. Elle donne une bande à gauche de chaque ligne du groupe, et un fond teinté à l'en-tête et à la ligne de total.
 - Clic sur une ligne : sa formule s'affiche dans la barre de formule (« = SOMME(Shopping, novembre) · 2 opérations = 136,50 € »).
 - Action « Copier sur le mois suivant ».
 - Panneau « À surveiller » : les catégories à 90 % ou plus.
 - Gestion des lignes (catégories) dans chaque groupe :
   - « Ajouter une ligne » en fin de groupe : nom, couleur proposée (modifiable), puis prévu du mois ;
-  - menu contextuel (ContextMenu) sur une ligne : renommer, changer la couleur, monter, descendre, archiver ;
+  - menu contextuel (ContextMenu) sur une ligne : ajouter une opération, renommer, changer la couleur, monter, descendre, archiver ;
   - une ligne archivée disparaît du budget (son prévu ne compte plus) mais reste dans l'historique, avec le badge « Archivée » ; elle peut être désarchivée. Exception : si elle a des opérations dans le mois affiché, elle reste visible avec le badge « Archivée », pour que les totaux réels tombent juste ;
+  - une ligne archivée peut être **supprimée** depuis le bloc « Lignes archivées ». Ses opérations, ses prévus et ses relevés de valeur sont supprimés avec elle, après une confirmation qui donne leur nombre et prévient que les totaux des mois passés changeront. La suppression est annulable quelques secondes ;
   - les quatre groupes (Revenus, Dépenses fixes, Dépenses variables, Épargne et investissements) sont fixes.
 
 ### Saisie rapide
@@ -75,7 +80,7 @@ Navigation : onglets de feuille en bas de l'écran sur bureau (SheetTabs) ; barr
 | Collection | Champs |
 | --- | --- |
 | `users` (auth) | `email`, `password`, `currency` (texte, `EUR`), `month_start_day` (nombre de 1 à 28, 1), `comfort_threshold` (nombre en centimes, 10000), `theme` (select : `system`, `light`, `dark`), `saving_rate_goal` (objectif de taux d'épargne en %, de 0 à 100, 30). Les valeurs par défaut sont posées à la création par `pocketbase/pb_hooks/users_defaults.pb.js`. |
-| `category_groups` | `user` (relation users), `name`, `kind` (select : `income`, `fixed`, `variable`, `saving`), `order` (nombre) |
+| `category_groups` | `user` (relation users), `name`, `kind` (select : `income`, `fixed`, `variable`, `saving`), `order` (nombre), `color` (select : `chart-1` à `chart-8`, facultatif ; vide = couleur du type) |
 | `categories` | `user`, `group` (relation), `name`, `color` (select : `chart-1` à `chart-8`), `order`, `archived` (bool), `goal` (nombre en centimes, facultatif ; pour l'épargne) |
 | `transactions` | `user`, `category` (relation), `date` (date), `amount` (entier, centimes, > 0), `label` (texte, facultatif), `note` (texte, facultatif), `source` (select : `manual`, `import`), `withdrawal` (bool : retrait d'un support d'épargne, catégorie `saving` seulement), `unplanned` (bool : opération imprévue) ; `created` et `updated` automatiques |
 | `budgets` | `user`, `category` (relation), `month` (texte `AAAA-MM`), `amount` (entier, centimes, ≥ 0) ; **index unique** (`user`, `category`, `month`) |
@@ -92,8 +97,8 @@ Règles :
 - Un versement d'épargne est une transaction d'une catégorie `saving` : il réduit le solde disponible et augmente le patrimoine.
 - Un retrait d'épargne (Livret A en cas d'urgence…) est une transaction d'une catégorie `saving` avec `withdrawal = true`. Son montant reste positif en base ; il vient **en moins** du réel de la catégorie (qui peut devenir négatif), donc il compte contre le prévu, réduit l'épargne nette du mois, remonte le solde disponible et réduit la valeur du support. Les règles d'accès refusent un retrait sur une catégorie qui n'est pas de l'épargne.
 - Toute opération peut être marquée « imprévu » (`unplanned`). Le total des imprévus du mois (dépenses et versements marqués, hors revenus et retraits) s'affiche sur l'Accueil et dans la synthèse du Budget ; les lignes marquées portent un badge « Imprévu » dans la grille des opérations.
-- Le réel peut dépasser le prévu sans limite. Dans le Budget, Entrée ou double-clic (appui sur mobile) sur une cellule Réel ouvre la saisie d'une opération de cette catégorie.
-- Une catégorie déjà utilisée ne se supprime pas, elle s'archive.
+- Le réel peut dépasser le prévu sans limite. Dans le Budget, la cellule Réel se modifie comme le prévu (voir l'ajustement plus haut). Le menu de la ligne (« Ajouter une opération ») ou un appui sur mobile ouvre la saisie complète d'une opération de cette catégorie.
+- Une catégorie déjà utilisée s'archive d'abord. Une fois archivée, elle peut être supprimée avec tout ce qui la référence (voir Budget).
 - Valeur d'un support d'épargne = dernier snapshot + versements − retraits postérieurs à ce snapshot ; à défaut de snapshot, total versé. L'objectif (`goal`) d'un support se saisit dans le panneau « Mettre à jour une valeur » de la page Épargne.
 
 ## Calculs (fonctions pures dans `utils/budget.ts`, testées)

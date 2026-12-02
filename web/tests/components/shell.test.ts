@@ -36,6 +36,65 @@ describe('MonthPicker', () => {
     expect(w.findAll('button')).toHaveLength(2)
     w.findAll('button').forEach((b) => expect(b.attributes('type')).toBe('button'))
   })
+
+  describe('choix direct du mois', () => {
+    const props = { label: 'Novembre 2026', month: '2026-11', current: '2026-12', allowFuture: false }
+    const mountPicker = (p = {}) => mount(MonthPicker, { props: { ...props, ...p }, attachTo: document.body })
+
+    it('le libellé ouvre la grille des 12 mois de l’année affichée', async () => {
+      const w = mountPicker()
+      const label = w.get('.mf-month__label--button')
+      expect(label.attributes('aria-expanded')).toBe('false')
+      expect(label.attributes('aria-haspopup')).toBe('dialog')
+      await label.trigger('click')
+      expect(label.attributes('aria-expanded')).toBe('true')
+      const months = w.findAll('.mf-monthpop__month')
+      expect(months).toHaveLength(12)
+      expect(w.get('.mf-monthpop__year').text()).toContain('2026')
+      expect(w.get('[aria-current="true"]').attributes('aria-label')).toBe('Novembre 2026')
+      expect(w.get('.mf-monthpop__month--current').text()).toBe('Décembre')
+      expect(document.activeElement?.getAttribute('aria-label')).toBe('Novembre 2026')
+      w.unmount()
+    })
+
+    it('choisir un mois d’une autre année : deux clics, puis le panneau se ferme', async () => {
+      const w = mountPicker()
+      await w.get('.mf-month__label--button').trigger('click')
+      await w.get('[aria-label="Année précédente"]').trigger('click')
+      expect(w.get('.mf-monthpop__year').text()).toContain('2025')
+      await w.get('[aria-label="Mars 2025"]').trigger('click')
+      expect(w.emitted('select')).toEqual([['2025-03']])
+      expect(w.find('.mf-monthpop').exists()).toBe(false)
+      w.unmount()
+    })
+
+    it('sans mois futurs : les mois après le mois en cours et l’année suivante sont désactivés', async () => {
+      const w = mountPicker()
+      await w.get('.mf-month__label--button').trigger('click')
+      expect(w.get('[aria-label="Année suivante"]').attributes('disabled')).toBeDefined()
+      const w2 = mountPicker({ current: '2026-11' })
+      await w2.get('.mf-month__label--button').trigger('click')
+      expect(w2.get('[aria-label="Décembre 2026"]').attributes('disabled')).toBeDefined()
+      w.unmount()
+      w2.unmount()
+    })
+
+    it('clavier : flèches dans la grille, Entrée choisit, Échap ferme et rend le focus', async () => {
+      const w = mountPicker({ allowFuture: true })
+      const label = w.get('.mf-month__label--button')
+      await label.trigger('click')
+      await w.get('[aria-label="Novembre 2026"]').trigger('keydown', { key: 'ArrowUp' })
+      expect(document.activeElement?.getAttribute('aria-label')).toBe('Août 2026')
+      await w.get('[aria-label="Août 2026"]').trigger('keydown', { key: 'PageDown' })
+      expect(w.get('.mf-monthpop__year').text()).toContain('2027')
+      expect(document.activeElement?.getAttribute('aria-label')).toBe('Août 2027')
+      await w.get('[aria-label="Août 2027"]').trigger('keydown', { key: 'Escape' })
+      expect(w.find('.mf-monthpop').exists()).toBe(false)
+      expect(document.activeElement).toBe(label.element)
+      expect(w.emitted('select')).toBeUndefined()
+      w.unmount()
+    })
+  })
 })
 
 describe('FormulaBar', () => {

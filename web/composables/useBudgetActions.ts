@@ -1,6 +1,7 @@
-import type { ChartColor } from '~/types/pocketbase'
-import { moveChanges, nextOrder } from '~/utils/categories'
-import { addMonths, monthName } from '~/utils/dates'
+import type { ChartColor, GroupKind } from '~/types/pocketbase'
+import { adjustmentDay, realAdjustment } from '~/utils/budget'
+import { deleteLineText, lineUsage, moveChanges, nextOrder } from '~/utils/categories'
+import { addMonths, monthName, toPbDate, todayKey } from '~/utils/dates'
 import { formatEur } from '~/utils/money'
 import { copyPlanChanges } from '~/utils/sheet'
 
@@ -138,5 +139,68 @@ export function useBudgetActions() {
     }
   }
 
-  return { setPlan, copyToNext, addLine, editLine, move, setArchived }
+  /**
+   * Réel modifié dans la cellule : le montant tapé est le nouveau réel du mois. Une opération
+   * « Ajustement » de la différence est créée (un retrait si l'épargne baisse). Renvoie false
+   * avec un message si la baisse n'est pas possible (dépense ou revenu).
+   */
+  async function setReal(input: { categoryId: string, kind: GroupKind, month: string, startDay: number, current: number, target: number }) {
+    const adj = realAdjustment(input.kind, input.current, input.target)
+    if (!adj.ok) {
+      error(adj.error)
+      return false
+    }
+    if (adj.amount === 0) return true
+    const c = category(input.categoryId)
+    try {
+      const rec = await finance.createTransaction({
+        category: input.categoryId, date: toPbDate(adjustmentDay(input.month, input.startDay, todayKey())),
+        amount: adj.amount, label: 'Ajustement', note: '', source: 'manual', withdrawal: adj.withdrawal, unplanned: false,
+      })
+      const sign = adj.withdrawal ? '−' : '+'
+      done(`Réel de ${c?.name ?? 'la ligne'} : ${formatEur(input.target)} (ajustement ${sign}${formatEur(adj.amount)}${adj.withdrawal ? ', retrait' : ''})`,
+        async () => { await finance.deleteTransactions([rec.id]) }, 'Ajustement annulé.')
+      return true
+    } catch (err) {
+      fail(err, 'L’ajustement du réel')
+      return false
+    }
+  }
+
+  async function setGroupColor(groupId: string, color: ChartColor) {
+    const g = data.value.groups.find((x) => x.id === groupId)
+    if (!g || g.color === color) return true
+    const before = g.color
+    try {
+      await finance.updateGroup(groupId, { color })
+      done(`Couleur du groupe « ${g.name} » modifiée`, async () => { await finance.updateGroup(groupId, { color: before }) }, 'Couleur rétablie.')
+      return true
+    } catch (err) {
+      fail(err, 'Le changement de couleur')
+      return false
+    }
+  }
+
+  /** Supprime une ligne archivée avec ses opérations, prévus et relevés, après confirmation. Annulable. */
+  async function deleteArchived(id: string) {
+    const c = category(id)
+    if (!c || !c.archived) return
+    const usage = lineUsage(id, data.value)
+    const ok = await ask({
+      title: `Supprimer la ligne « ${c.name} » ?`,
+      text: deleteLineText(c.name, usage),
+      confirmLabel: 'Supprimer',
+      danger: true,
+    })
+    if (!ok) return
+    try {
+      const removed = await finance.deleteLine(id)
+      if (!removed) return
+      done(`Ligne « ${c.name} » supprimée`, async () => { await finance.restoreLine(removed) }, 'Suppression annulée.')
+    } catch (err) {
+      fail(err, 'La suppression de la ligne')
+    }
+  }
+
+  return { setPlan, setReal, setGroupColor, deleteArchived, copyToNext, addLine, editLine, move, setArchived }
 }

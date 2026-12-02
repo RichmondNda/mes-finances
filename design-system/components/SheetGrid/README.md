@@ -10,6 +10,7 @@ La grille de tableur : l'élément central de Mes Finances. Le budget, l'histori
 - `mf-rownum` : numéros de ligne en `ref` (police mono), sur `surface-header`.
 - `mf-group` : ligne de regroupement (« Dépenses fixes ») sur `surface-header`, en gras.
 - `mf-total` : ligne de total, en gras, sous un **double trait comptable** `border-strong`.
+- `mf-tone` : couleur du groupe, choisie par l'utilisateur parmi `chart-1` à `chart-8`. La ligne porte `style="--tone: var(--chart-n)"`. Chaque ligne du groupe reçoit une bande de 3 px à gauche, dans la colonne des numéros. L'en-tête (`mf-group`) et le total (`mf-total`) prennent un fond teinté : `color-mix` de `--tone` et de `surface`, dans la proportion `tone-tint`. Le texte reste en `ink`, et la couleur ne porte jamais seule l'information, puisque le nom du groupe reste écrit.
 - `mf-cell--selected` : la cellule sélectionnée, avec un cadre `brand` de 2 px et une poignée de recopie carrée en bas à droite.
 
 ## Mise en forme conditionnelle

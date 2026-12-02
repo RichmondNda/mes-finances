@@ -5,9 +5,10 @@
 import type { BudgetRecord, CategoryGroupRecord, CategoryRecord, ChartColor, GroupKind, TransactionRecord } from '~/types/pocketbase'
 import { consumption, gap, planByCategory, realByCategory, type Consumption } from './budget'
 import { dateDay, monthBounds, monthName, monthOfDate, type MonthKey } from './dates'
+import { groupColor } from './categories'
 import { formatEur } from './money'
 
-type GroupLike = Pick<CategoryGroupRecord, 'id' | 'name' | 'kind' | 'order'>
+type GroupLike = Pick<CategoryGroupRecord, 'id' | 'name' | 'kind' | 'order'> & Partial<Pick<CategoryGroupRecord, 'color'>>
 type CategoryLike = Pick<CategoryRecord, 'id' | 'group' | 'name' | 'color' | 'order' | 'archived'>
 type TransactionLike = Pick<TransactionRecord, 'category' | 'date' | 'amount'>
 type BudgetLike = Pick<BudgetRecord, 'id' | 'category' | 'month' | 'amount'>
@@ -19,7 +20,7 @@ export interface SheetData {
   budgets: BudgetLike[]
 }
 
-export interface SheetGroup { type: 'group', n: number, groupId: string, name: string, kind: GroupKind }
+export interface SheetGroup { type: 'group', n: number, groupId: string, name: string, kind: GroupKind, tone: ChartColor }
 
 export interface SheetLine {
   type: 'line'
@@ -29,6 +30,8 @@ export interface SheetLine {
   name: string
   color: ChartColor
   kind: GroupKind
+  /** Couleur du groupe. */
+  tone: ChartColor
   archived: boolean
   plan: number
   real: number
@@ -44,6 +47,8 @@ export interface SheetTotal {
   groupId: string
   name: string
   kind: GroupKind
+  /** Couleur du groupe. */
+  tone: ChartColor
   plan: number
   real: number
   gap: number
@@ -92,7 +97,8 @@ export function budgetSheet(data: SheetData, month: MonthKey, startDay = 1): Bud
   const groups = [...data.groups].sort(byOrder)
 
   for (const g of groups) {
-    rows.push({ type: 'group', n: n++, groupId: g.id, name: g.name, kind: g.kind })
+    const tone = groupColor(g)
+    rows.push({ type: 'group', n: n++, groupId: g.id, name: g.name, kind: g.kind, tone })
     const first = n
     let plan = 0
     let real = 0
@@ -106,13 +112,13 @@ export function budgetSheet(data: SheetData, month: MonthKey, startDay = 1): Bud
       plan += p
       real += r
       rows.push({
-        type: 'line', n: n++, groupId: g.id, categoryId: c.id, name: c.name, color: c.color, kind: g.kind,
+        type: 'line', n: n++, groupId: g.id, categoryId: c.id, name: c.name, color: c.color, kind: g.kind, tone,
         archived: c.archived, plan: p, real: r, gap: gap(g.kind, p, r), count: counts[c.id] ?? 0,
         consumption: consumption(p, r, g.kind),
       })
     }
     const total: SheetTotal = {
-      type: 'total', n: n++, groupId: g.id, name: `Total ${g.name.toLowerCase()}`, kind: g.kind,
+      type: 'total', n: n++, groupId: g.id, name: `Total ${g.name.toLowerCase()}`, kind: g.kind, tone,
       plan, real, gap: gap(g.kind, plan, real), pct: plan > 0 ? Math.round((real * 100) / plan) : null,
       first, last: n - 2,
     }

@@ -29,6 +29,8 @@ export interface CategoryGroupRecord extends Owned {
   name: string
   kind: GroupKind
   order: number
+  /** Couleur choisie ; vide = couleur du type (voir groupColor). */
+  color: ChartColor | ''
 }
 
 export interface CategoryRecord extends Owned {

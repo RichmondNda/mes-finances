@@ -21,10 +21,11 @@ async function openBudget(page: Page) {
   await expect(row(page, 'Livret A')).toBeVisible()
 }
 
-/** Ouvre la saisie depuis la cellule Réel d'une ligne, au clavier. */
+/** Ouvre la saisie d'une opération de la ligne, depuis le menu de la cellule Réel (Maj + F10). */
 async function addFromReal(page: Page, name: string) {
   await cells(page, name).nth(3).click()
-  await page.keyboard.press('Enter')
+  await page.keyboard.press('Shift+F10')
+  await page.getByRole('menuitem', { name: 'Ajouter une opération' }).click()
   await expect(drawer(page)).toBeVisible()
   await expect(drawer(page).getByRole('button', { name })).toHaveAttribute('aria-pressed', 'true')
   await expect(drawer(page).getByLabel('Montant')).toBeFocused()

@@ -45,7 +45,7 @@ describe('TransactionForm', () => {
     await flag.trigger('click')
     expect(flag.attributes('aria-pressed')).toBe('true')
     ;(w.vm as unknown as { submit: () => void }).submit()
-    const [payload, sens] = w.emitted('submit')![0] as [Record<string, unknown>, string]
+    const [payload, sens] = w.emitted('submit')![0] as unknown as [Record<string, unknown>, string]
     expect(sens).toBe('withdraw')
     expect(payload).toMatchObject({ category: 'liv', amount: 30000, withdrawal: true, unplanned: true })
   })

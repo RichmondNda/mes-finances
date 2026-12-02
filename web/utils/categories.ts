@@ -1,7 +1,7 @@
 /**
  * Gestion des lignes du budget (catégories) : couleur proposée, nom, ordre. Fonctions pures.
  */
-import type { CategoryRecord, ChartColor } from '~/types/pocketbase'
+import type { CategoryGroupRecord, CategoryRecord, ChartColor, GroupKind } from '~/types/pocketbase'
 
 type CategoryLike = Pick<CategoryRecord, 'id' | 'group' | 'name' | 'color' | 'order' | 'archived'>
 
@@ -66,4 +66,39 @@ export function moveChanges(categories: CategoryLike[], id: string, delta: -1 | 
   const b = ids.indexOf(other.id)
   ;[ids[a], ids[b]] = [ids[b]!, ids[a]!]
   return ids.map((cid, k) => ({ id: cid, order: k + 1 })).filter((c) => group.find((g) => g.id === c.id)!.order !== c.order)
+}
+
+/** Couleur d'un groupe quand aucune n'a été choisie : une par type. */
+export const GROUP_DEFAULT_COLOR: Record<GroupKind, ChartColor> = {
+  income: 'chart-1',
+  fixed: 'chart-2',
+  variable: 'chart-3',
+  saving: 'chart-5',
+}
+
+/** Couleur d'un groupe : celle choisie, sinon celle de son type. */
+export function groupColor(g: Pick<CategoryGroupRecord, 'kind'> & { color?: ChartColor | '' }): ChartColor {
+  return g.color || GROUP_DEFAULT_COLOR[g.kind]
+}
+
+export interface LineUsage { transactions: number, budgets: number, snapshots: number }
+
+/** Ce qui sera supprimé avec une ligne : ses opérations, ses prévus et ses relevés de valeur. */
+export function lineUsage(categoryId: string, data: { transactions: { category: string }[], budgets: { category: string }[], snapshots: { category: string }[] }): LineUsage {
+  const count = (list: { category: string }[]) => list.filter((x) => x.category === categoryId).length
+  return { transactions: count(data.transactions), budgets: count(data.budgets), snapshots: count(data.snapshots) }
+}
+
+const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`
+
+/** Texte de la confirmation avant de supprimer une ligne archivée. */
+export function deleteLineText(name: string, u: LineUsage): string {
+  const parts = [
+    u.transactions ? plural(u.transactions, 'opération', 'opérations') : '',
+    u.budgets ? plural(u.budgets, 'prévu', 'prévus') : '',
+    u.snapshots ? plural(u.snapshots, 'relevé de valeur', 'relevés de valeur') : '',
+  ].filter(Boolean)
+  if (!parts.length) return `« ${name} » sera supprimée. Elle n’a ni opération, ni prévu.`
+  const list = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} et ${parts.at(-1)}`
+  return `« ${name} » sera supprimée avec ${list}. Les totaux des mois passés changeront.`
 }

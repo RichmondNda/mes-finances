@@ -48,6 +48,9 @@ export function useMonth() {
     label: computed(() => monthLabel(month.value)),
     shortLabel: computed(() => monthLabelShort(month.value)),
     canNext,
+    allowFuture,
+    /** Aller à un mois choisi (sélecteur de mois) ; au-delà du mois en cours seulement si la page l'autorise. */
+    goTo: (m: MonthKey) => go(!allowFuture.value && m > current.value ? current.value : m),
     prev: () => go(addMonths(month.value, -1)),
     next: () => {
       if (canNext.value) go(addMonths(month.value, 1))

@@ -36,6 +36,8 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
 .mf-grid tbody tr:hover td { background: var(--surface-sunken); }
 .mf-grid .mf-group td { font-weight: 600; background: var(--surface-header); }
 .mf-grid .mf-total td { font-weight: 600; border-top: 3px double var(--border-strong); }
+.mf-grid .mf-tone > .mf-rownum { box-shadow: inset 3px 0 0 var(--tone); }
+.mf-grid .mf-group.mf-tone td, .mf-grid .mf-total.mf-tone td { background: color-mix(in srgb, var(--tone) var(--tone-tint), var(--surface)); }
 .mf-grid .mf-active { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
 .mf-cell--selected { position: relative; outline: 2px solid var(--brand); outline-offset: -2px; }
 .mf-cell--selected::after { content: ""; position: absolute; right: -4px; bottom: -4px; width: 7px; height: 7px; background: var(--brand); border: 1px solid var(--bg); border-radius: var(--radius-xs); }
@@ -74,6 +76,20 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
 .mf-month button { width: 36px; border: 0; background: var(--surface-header); color: var(--ink); cursor: pointer; display: grid; place-items: center; }
 .mf-month button svg { width: 16px; height: 16px; }
 .mf-month__label { display: grid; place-items: center; min-width: 150px; padding: 0 var(--space-3); border-left: 1px solid var(--grid); border-right: 1px solid var(--grid); font: 600 14px/20px var(--font-sans); }
+.mf-month .mf-month__label--button { width: auto; gap: var(--space-1); grid-auto-flow: column; background: var(--bg); color: var(--ink); }
+.mf-month .mf-month__label--button:hover, .mf-month .mf-month__label--button[aria-expanded="true"] { background: var(--brand-soft); }
+.mf-monthpop { width: 296px; padding: var(--space-2); background: var(--bg); border: 1px solid var(--grid); border-radius: var(--radius-md); box-shadow: var(--shadow-pop); }
+.mf-monthpop__year { display: grid; grid-template-columns: 36px minmax(0, 1fr) 36px; align-items: center; height: 36px; margin-bottom: var(--space-2); font: 600 14px/20px var(--font-sans); text-align: center; }
+.mf-monthpop__year button { height: 36px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink); cursor: pointer; display: grid; place-items: center; }
+.mf-monthpop__year button:hover { background: var(--surface-sunken); }
+.mf-monthpop__year button svg { width: 16px; height: 16px; }
+.mf-monthpop__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-1); }
+.mf-monthpop__month { height: 36px; border: 1px solid transparent; border-radius: var(--radius-sm); background: none; color: var(--ink); font: 500 13px/18px var(--font-sans); cursor: pointer; }
+.mf-monthpop__month:hover { background: var(--brand-soft); }
+.mf-monthpop__month--current { border-color: var(--brand); }
+.mf-monthpop__month[aria-current="true"] { background: var(--brand); color: var(--on-brand); font-weight: 600; }
+.mf-monthpop button:disabled { opacity: .4; cursor: not-allowed; background: none; }
+.mf-monthpop button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
 
 /* KpiCard: named cells */
 .mf-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); border: 1px solid var(--grid); border-radius: var(--radius-md); overflow: hidden; background: var(--grid); gap: 1px; }

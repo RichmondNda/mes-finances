@@ -15,6 +15,7 @@ const PATHS = {
   plus: ['M12 5v14M5 12h14'],
   'chevron-left': ['m15 18-6-6 6-6'],
   'chevron-right': ['m9 18 6-6-6-6'],
+  'chevron-down': ['m6 9 6 6 6-6'],
   logout: ['M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4', 'm16 17 5-5-5-5', 'M21 12H9'],
   close: ['M18 6 6 18M6 6l12 12'],
   'check-circle': ['M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z', 'm8.5 12 2.5 2.5 4.5-5'],

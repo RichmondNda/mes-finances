@@ -3,7 +3,7 @@
  * Les totaux ne sont jamais stockés : ils se recalculent à partir des opérations et des budgets.
  */
 import type { BudgetRecord, CategoryGroupRecord, CategoryRecord, GroupKind, TransactionRecord } from '~/types/pocketbase'
-import { monthOfDate, type MonthKey } from './dates'
+import { monthBounds, monthOfDate, type DayKey, type MonthKey } from './dates'
 
 export { rolling12 } from './dates'
 
@@ -151,4 +151,28 @@ export function unplannedSummary(
     if (kind && kind !== 'income' && !t.withdrawal) total += t.amount
   }
   return { count, total }
+}
+
+export type RealAdjustment = { ok: true, amount: number, withdrawal: boolean } | { ok: false, error: string }
+
+/**
+ * Réel modifié dans la cellule du budget : le montant tapé est le nouveau réel du mois.
+ * Le réel reste la somme des opérations : on crée une opération « Ajustement » de la différence.
+ * Une hausse est une opération ordinaire ; une baisse n'est possible que sur l'épargne (un retrait),
+ * les montants restant positifs en base.
+ */
+export function realAdjustment(kind: GroupKind, current: number, target: number): RealAdjustment {
+  const diff = target - current
+  if (diff >= 0) return { ok: true, amount: diff, withdrawal: false }
+  if (kind === 'saving') return { ok: true, amount: -diff, withdrawal: true }
+  const what = kind === 'income' ? 'd’un revenu' : 'd’une dépense'
+  return { ok: false, error: `Pour baisser le réel ${what}, modifiez ou supprimez une opération dans Opérations.` }
+}
+
+/** Jour de l'ajustement : aujourd'hui s'il est dans le mois affiché, sinon le dernier jour (mois passé) ou le premier (mois futur). */
+export function adjustmentDay(month: MonthKey, startDay: number, today: DayKey): DayKey {
+  const { from, to } = monthBounds(month, startDay)
+  if (today < from) return from
+  if (today > to) return to
+  return today
 }

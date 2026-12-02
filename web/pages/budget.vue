@@ -1,16 +1,18 @@
 <script setup lang="ts">
 // Feuille Budget (maquette Budget.dc.html) : grille groupée prévu / réel / écart / consommé,
 // prévu modifiable dans la cellule, formule de la cellule sélectionnée, « À surveiller »,
-// recopie sur le mois suivant et gestion des lignes (ajout, modification, ordre, archivage).
+// recopie sur le mois suivant, gestion des lignes (ajout, modification, ordre, archivage, suppression)
+// et couleur des groupes (bande à gauche, en-tête et total teintés).
 //
-// Clavier : flèches (cellule), Entrée ou F2 (modifier le prévu ; un chiffre tapé commence la saisie ;
-// sur une cellule Réel, Entrée ou double-clic ajoute une opération de la catégorie),
+// Clavier : flèches (cellule), Entrée, F2 ou double-clic (modifier le prévu ou le réel ; un chiffre tapé
+// commence la saisie ; le réel tapé est le nouveau total, la différence devient une opération « Ajustement »),
 // Entrée (valider et descendre), Tab (valider et passer à droite), Échap (annuler), Suppr (prévu à zéro),
 // Alt + flèches (monter ou descendre la ligne), Maj + F10 ou touche Menu (menu de la ligne).
 import CategoryDialog, { type CategoryDialogRequest } from '~/components/CategoryDialog.vue'
+import GroupColorDialog, { type GroupColorRequest } from '~/components/GroupColorDialog.vue'
 import ContextMenu, { type MenuItem } from '~/components/ContextMenu.vue'
 import type { ChartColor } from '~/types/pocketbase'
-import { suggestColor } from '~/utils/categories'
+import { groupColor, suggestColor } from '~/utils/categories'
 import { addMonths, monthName } from '~/utils/dates'
 import { kindByCategory, unplannedSummary } from '~/utils/budget'
 import { formatEur, formatEurInput, parseEur } from '~/utils/money'
@@ -76,13 +78,14 @@ watch([selectable, month], () => {
   if (cursor.value && !current.value) cursor.value = null
 })
 
-// Édition du prévu dans la cellule
-const editing = ref<{ key: string, categoryId: string, text: string, error: string } | null>(null)
+// Édition du prévu ou du réel dans la cellule
+const editing = ref<{ key: string, col: Col, categoryId: string, text: string, error: string } | null>(null)
 const editInput = ref<HTMLInputElement | null>(null)
 
-function startEdit(r: SheetRow, initial?: string) {
+function startEdit(r: SheetRow, initial?: string, c: Col = 'plan') {
   if (r.type !== 'line') return
-  editing.value = { key: rowKey(r), categoryId: r.categoryId, text: initial ?? (r.plan ? formatEurInput(r.plan) : ''), error: '' }
+  const value = c === 'plan' ? r.plan : r.real
+  editing.value = { key: rowKey(r), col: c, categoryId: r.categoryId, text: initial ?? (value ? formatEurInput(value) : ''), error: '' }
   nextTick(() => {
     editInput.value?.focus()
     if (initial === undefined) editInput.value?.select()
@@ -90,9 +93,9 @@ function startEdit(r: SheetRow, initial?: string) {
 }
 
 function cancelEdit() {
-  const key = editing.value?.key
+  const e = editing.value
   editing.value = null
-  if (key) select(key, 'plan')
+  if (e) select(e.key, e.col)
 }
 
 /** Valide la saisie ; renvoie false si le montant est invalide (la saisie reste affichée). */
@@ -100,15 +103,26 @@ async function commitEdit(): Promise<boolean> {
   const e = editing.value
   if (!e) return true
   const cents = e.text.trim() === '' ? 0 : parseEur(e.text)
-  if (cents === null || cents < 0 || cents > MAX_AMOUNT) {
-    e.error = cents !== null && cents > MAX_AMOUNT ? 'Ce montant est trop élevé.' : 'Ce montant n’est pas valide. Exemple : 120 ou 54,30.'
+  const line = sheet.value.rows.find((r) => r.type === 'line' && r.categoryId === e.categoryId) as Extract<SheetRow, { type: 'line' }> | undefined
+  // Un réel négatif n'a de sens que pour l'épargne (plus de retraits que de versements).
+  const negativeOk = e.col === 'real' && line?.kind === 'saving'
+  if (cents === null || (cents < 0 && !negativeOk) || Math.abs(cents) > MAX_AMOUNT) {
+    e.error = cents !== null && Math.abs(cents) > MAX_AMOUNT ? 'Ce montant est trop élevé.' : 'Ce montant n’est pas valide. Exemple : 120 ou 54,30.'
     toastError(e.error)
     editInput.value?.focus()
     return false
   }
-  editing.value = null
-  await actions.setPlan(e.categoryId, month.value, cents)
-  return true
+  if (e.col === 'plan') {
+    editing.value = null
+    await actions.setPlan(e.categoryId, month.value, cents)
+    return true
+  }
+  if (!line) return true
+  const ok = await actions.setReal({ categoryId: e.categoryId, kind: line.kind, month: month.value, startDay: startDay.value, current: line.real, target: cents })
+  // Baisse refusée (dépense ou revenu) : la notification l'explique, la cellule reprend sa valeur.
+  if (editing.value === e) editing.value = null
+  if (!ok) select(e.key, 'real')
+  return ok
 }
 
 async function onEditKey(ev: KeyboardEvent) {
@@ -121,8 +135,7 @@ async function onEditKey(ev: KeyboardEvent) {
     const key = editing.value!.key
     if (!(await commitEdit())) return
     if (ev.key === 'Enter') move(ev.shiftKey ? -1 : 1, key)
-    else if (showReal.value && !ev.shiftKey) select(key, 'real')
-    else select(key, 'plan')
+    else select(key, showReal.value && !ev.shiftKey ? 'real' : 'plan')
   }
 }
 
@@ -151,21 +164,20 @@ function onGridKey(ev: KeyboardEvent) {
   else if (ev.key === 'End' && ev.ctrlKey) move(Infinity)
   else if (ev.key === 'ArrowLeft' && r) select(rowKey(r), 'plan')
   else if (ev.key === 'ArrowRight' && r && showReal.value) select(rowKey(r), 'real')
-  else if ((ev.key === 'Enter' || ev.key === 'F2') && line && col.value === 'plan') startEdit(line)
-  else if (ev.key === 'Enter' && line && col.value === 'real') openQuickAddFor(line.categoryId)
+  else if ((ev.key === 'Enter' || ev.key === 'F2') && line) startEdit(line, undefined, col.value)
   else if ((ev.key === 'Delete' || ev.key === 'Backspace') && line && col.value === 'plan') actions.setPlan(line.categoryId, month.value, 0)
   else if ((ev.key === 'ContextMenu' || (ev.key === 'F10' && ev.shiftKey)) && line) {
     const rect = cellRefs.value[`${rowKey(line)}|${col.value}`]?.getBoundingClientRect()
     openMenu(line.categoryId, rect ? rect.left : 0, rect ? rect.bottom : 0)
-  } else if (line && col.value === 'plan' && !ev.ctrlKey && !ev.metaKey && !ev.altKey && /^[0-9,.]$/.test(ev.key)) {
-    startEdit(line, ev.key)
+  } else if (line && !ev.ctrlKey && !ev.metaKey && !ev.altKey && (/^[0-9,.]$/.test(ev.key) || (ev.key === '-' && col.value === 'real' && line.kind === 'saving'))) {
+    startEdit(line, ev.key, col.value)
   } else return
   ev.preventDefault()
   ev.stopPropagation()
 }
 
 function onCellClick(r: SheetRow, c: Col, ev?: MouseEvent) {
-  if (editing.value && editing.value.key === rowKey(r) && c === 'plan') return
+  if (editing.value && editing.value.key === rowKey(r) && editing.value.col === c) return
   select(rowKey(r), c)
   // Écran tactile : un appui sur un réel ajoute directement une opération de la catégorie.
   if (c === 'real' && r.type === 'line' && (ev as PointerEvent | undefined)?.pointerType === 'touch') openQuickAddFor(r.categoryId)
@@ -220,7 +232,7 @@ function gapClass(r: SheetRow) {
   return ['mf-amt', 'mf-num', r.gap === 0 ? 'mf-zero' : r.type === 'line' && r.gap < 0 ? 'mf-cell--bad' : '']
 }
 const isSel = (r: SheetRow, c: Col) => !!current.value && rowKey(current.value) === rowKey(r) && col.value === c
-const isEditing = (r: SheetRow) => editing.value?.key === rowKey(r)
+const isEditing = (r: SheetRow, c: Col = 'plan') => editing.value?.key === rowKey(r) && editing.value.col === c
 const signed = (v: number) => (v === 0 ? formatEur(0) : formatEur(v, { signed: true }))
 
 // KPI
@@ -234,6 +246,7 @@ const menuItems = computed<MenuItem[]>(() => {
   const siblings = sheet.value.rows.filter((r) => r.type === 'line' && l && r.groupId === l.groupId)
   const i = siblings.findIndex((r) => r === l)
   const items: MenuItem[] = [
+    { id: 'add', label: 'Ajouter une opération', icon: 'plus' },
     { id: 'rename', label: 'Renommer', icon: 'edit' },
     { id: 'color', label: 'Changer la couleur', icon: 'palette' },
   ]
@@ -262,7 +275,8 @@ async function onMenu(id: string) {
   const l = menuLine.value
   closeMenu()
   if (!l) return
-  if (id === 'rename' || id === 'color') openEditLine(l.categoryId)
+  if (id === 'add') openQuickAddFor(l.categoryId)
+  else if (id === 'rename' || id === 'color') openEditLine(l.categoryId)
   else if (id === 'up' || id === 'down') {
     await actions.move(l.categoryId, id === 'up' ? -1 : 1)
     select(rowKey(l), col.value)
@@ -311,6 +325,32 @@ async function onLineSubmit(v: { name: string, color: ChartColor, plan: number }
     if (ok) closeLineDialog()
   }
 }
+
+// Fenêtre « Couleur du groupe »
+const colorDialog = ref<GroupColorRequest | null>(null)
+const savingColor = ref(false)
+let colorReturn: HTMLElement | null = null
+function openGroupColor(groupId: string, ev: Event) {
+  const g = data.value.groups.find((x) => x.id === groupId)
+  if (!g) return
+  colorReturn = ev.currentTarget as HTMLElement
+  colorDialog.value = { groupId, groupName: g.name, color: groupColor(g) }
+}
+function closeGroupColor() {
+  colorDialog.value = null
+  nextTick(() => colorReturn?.focus())
+}
+async function onGroupColor(color: ChartColor) {
+  const r = colorDialog.value
+  if (!r || savingColor.value) return
+  savingColor.value = true
+  const ok = await actions.setGroupColor(r.groupId, color)
+  savingColor.value = false
+  if (ok) closeGroupColor()
+}
+
+/** Couleur du groupe sur la ligne : bande à gauche, fond teinté de l'en-tête et du total. */
+const tone = (r: SheetRow) => (r.type === 'balance' ? undefined : { '--tone': `var(--${r.tone})` })
 
 /** Ligne « Ajouter une ligne » : après la dernière ligne de chaque groupe, avant son total. */
 const addAfter = (r: SheetRow, i: number) => r.type === 'total' && view.value !== 'gaps' && rows.value[i] === r
@@ -379,12 +419,23 @@ const addAfter = (r: SheetRow, i: number) => r.type === 'total' && view.value !=
                   </td>
                 </tr>
 
-                <tr v-if="r.type === 'group'" class="mf-group">
+                <tr v-if="r.type === 'group'" class="mf-group mf-tone" :style="tone(r)">
                   <td class="mf-rownum">{{ r.n }}</td>
-                  <td class="mf-sticky-col budget__groupname" role="rowheader" :colspan="columns - 1">{{ r.name }}</td>
+                  <td class="mf-sticky-col budget__groupname" role="rowheader" :colspan="columns - 2">{{ r.name }}</td>
+                  <td class="budget__groupaction">
+                    <button
+                      type="button"
+                      class="mf-btn mf-btn--ghost budget__groupcolor"
+                      :aria-label="`Couleur du groupe ${r.name}`"
+                      title="Couleur du groupe"
+                      @click="openGroupColor(r.groupId, $event)"
+                    >
+                      <AppIcon name="palette" />
+                    </button>
+                  </td>
                 </tr>
 
-                <tr v-else :class="{ 'mf-total': r.type !== 'line' }" @contextmenu="onRowContext($event, r)">
+                <tr v-else :class="{ 'mf-total': r.type !== 'line', 'mf-tone': r.type !== 'balance' }" :style="tone(r)" @contextmenu="onRowContext($event, r)">
                   <td class="mf-rownum" :class="{ 'mf-active': current && rowKey(current) === rowKey(r) }">{{ r.n }}</td>
                   <td class="mf-sticky-col" role="rowheader">
                     <span v-if="r.type === 'line'" class="mf-cat">
@@ -416,6 +467,7 @@ const addAfter = (r: SheetRow, i: number) => r.type === 'total' && view.value !=
                       :ref="(el) => { editInput = el as HTMLInputElement | null }"
                       v-model="editing.text"
                       class="budget__cellinput mf-num"
+                      size="1"
                       inputmode="decimal"
                       autocomplete="off"
                       :aria-label="`Prévu de ${r.name}, ${monthName(month)}`"
@@ -430,16 +482,32 @@ const addAfter = (r: SheetRow, i: number) => r.type === 'total' && view.value !=
                   <template v-if="showReal">
                     <td
                       :ref="(el) => { if (el) cellRefs[`${rowKey(r)}|real`] = el as HTMLElement }"
-                      :class="[realClass(r), { 'mf-cell--selected': isSel(r, 'real') }]"
+                      :class="isEditing(r, 'real')
+                        ? ['mf-amt', 'mf-num', editing?.error ? 'mf-cell--error' : 'mf-cell--editing']
+                        : [realClass(r), { 'mf-cell--selected': isSel(r, 'real') }]"
                       :tabindex="tabStop === `${rowKey(r)}|real` ? 0 : -1"
                       :aria-selected="isSel(r, 'real') ? 'true' : undefined"
-                      aria-readonly="true"
-                      :title="r.type === 'line' ? 'Entrée ou double-clic : ajouter une opération' : undefined"
+                      :aria-readonly="r.type !== 'line' ? 'true' : undefined"
+                      :title="isEditing(r, 'real') && editing?.error ? editing.error : r.type === 'line' ? 'Tapez le nouveau réel : la différence devient une opération « Ajustement »' : undefined"
                       @click="onCellClick(r, 'real', $event)"
-                      @dblclick="r.type === 'line' && openQuickAddFor(r.categoryId)"
+                      @dblclick="startEdit(r, undefined, 'real')"
                       @focus="cursor?.key !== rowKey(r) || col !== 'real' ? select(rowKey(r), 'real', false) : undefined"
                     >
-                      {{ formatEur(r.real) }}
+                      <input
+                        v-if="isEditing(r, 'real') && editing"
+                        :ref="(el) => { editInput = el as HTMLInputElement | null }"
+                        v-model="editing.text"
+                        class="budget__cellinput mf-num"
+                        size="1"
+                        inputmode="decimal"
+                        autocomplete="off"
+                        :aria-label="`Réel de ${r.name}, ${monthName(month)} : nouveau total`"
+                        :aria-invalid="editing.error ? 'true' : undefined"
+                        @input="editing.error = ''"
+                        @keydown="onEditKey"
+                        @blur="onEditBlur"
+                      >
+                      <template v-else>{{ formatEur(r.real) }}</template>
                     </td>
                     <td :class="gapClass(r)">{{ signed(r.gap) }}</td>
                   </template>
@@ -480,6 +548,7 @@ const addAfter = (r: SheetRow, i: number) => r.type === 'total' && view.value !=
             <span class="mf-cat"><span class="mf-cat__dot" :style="{ background: `var(--${c.color})` }" />{{ c.name }}</span>
             <span class="mf-muted budget__archivedgroup">{{ data.groups.find((g) => g.id === c.group)?.name }}</span>
             <button type="button" class="mf-btn mf-btn--secondary" @click="actions.setArchived(c.id, false)">Désarchiver</button>
+            <button type="button" class="mf-btn mf-btn--danger" :aria-label="`Supprimer la ligne ${c.name}`" @click="actions.deleteArchived(c.id)">Supprimer</button>
           </li>
         </ul>
       </section>
@@ -540,6 +609,7 @@ const addAfter = (r: SheetRow, i: number) => r.type === 'total' && view.value !=
     @select="onMenu"
     @close="closeMenu"
   />
+  <GroupColorDialog :request="colorDialog" :saving="savingColor" @cancel="closeGroupColor" @submit="onGroupColor" />
   <CategoryDialog :request="lineDialog" :categories="data.categories" :saving="savingLine" @cancel="closeLineDialog" @submit="onLineSubmit" />
 </template>
 
@@ -552,7 +622,10 @@ const addAfter = (r: SheetRow, i: number) => r.type === 'total' && view.value !=
 .budget__kpi--wide { grid-column: 1 / -1; }
 .budget__consumed { width: 26%; }
 .budget__pct { display: block; text-align: right; }
-.budget__groupname { background: var(--surface-header); }
+.budget__groupaction { padding-top: 0; padding-bottom: 0; text-align: right; }
+.mf-grid .budget__groupname { border-right: 0; }
+.budget__groupcolor { height: 28px; padding: 0 var(--space-2); }
+.budget__groupcolor :deep(svg) { width: 16px; height: 16px; }
 .budget__error { justify-content: space-between; }
 .budget__cellinput {
   width: 100%;

@@ -147,7 +147,7 @@ test('menu de ligne : renommer, changer la couleur, réordonner, archiver et dé
   await openBudget(page)
   await cells(page, 'Santé').nth(1).click({ button: 'right' })
   const menu = page.getByRole('menu', { name: 'Ligne 17 · Santé' })
-  await expect(menu.getByRole('menuitem')).toHaveText([/Renommer/, /Changer la couleur/, /Monter/, /Archiver/])
+  await expect(menu.getByRole('menuitem')).toHaveText([/Ajouter une opération/, /Renommer/, /Changer la couleur/, /Monter/, /Archiver/])
 
   await menu.getByRole('menuitem', { name: 'Renommer' }).click()
   const dialog = page.getByRole('dialog', { name: 'Modifier la ligne' })

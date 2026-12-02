@@ -98,3 +98,23 @@ export function monthLabelShort(month: MonthKey): string {
 export function todayKey(now: Date = new Date()): DayKey {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
 }
+
+export interface MonthCell {
+  key: MonthKey
+  /** Libellé affiché, contenu dans le nom accessible : « Novembre ». */
+  short: string
+  /** « Novembre 2026 » (nom accessible). */
+  label: string
+  selected: boolean
+  current: boolean
+  disabled: boolean
+}
+
+/** Les 12 mois d'une année pour le sélecteur de mois ; les mois futurs sont désactivés si la page ne les permet pas. */
+export function monthGrid(year: number, o: { selected: MonthKey, current: MonthKey, allowFuture: boolean }): MonthCell[] {
+  return MONTH_NAMES.map((name, i) => {
+    const key = `${year}-${pad(i + 1)}`
+    const short = `${name[0]!.toUpperCase()}${name.slice(1)}`
+    return { key, short, label: monthLabel(key), selected: key === o.selected, current: key === o.current, disabled: !o.allowFuture && key > o.current }
+  })
+}

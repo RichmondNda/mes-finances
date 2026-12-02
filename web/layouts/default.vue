@@ -7,7 +7,7 @@ import { MOBILE_NAV, SHEETS } from '~/utils/navigation'
 import { periodLabel } from '~/utils/history'
 
 const route = useRoute()
-const { label: monthLabel, shortLabel: monthShort, month, canNext, prev, next, query } = useMonth()
+const { label: monthLabel, shortLabel: monthShort, month, current: currentMonth, allowFuture, canNext, prev, next, goTo, query } = useMonth()
 // Feuille sur une période (Historique) : le sélecteur affiche les 12 mois qui finissent au mois choisi.
 const label = computed(() => (route.meta.period ? periodLabel(month.value) : monthLabel.value))
 const shortLabel = computed(() => (route.meta.period ? periodLabel(month.value, true) : monthShort.value))
@@ -26,7 +26,7 @@ const help = ref<InstanceType<typeof ShortcutsDialog> | null>(null)
 useHead(() => ({ title: route.meta.sheet ? `${route.meta.sheet} · Mes Finances` : 'Mes Finances' }))
 
 function onKeydown(e: KeyboardEvent) {
-  if (document.querySelector('dialog[open], [role="menu"]')) return
+  if (document.querySelector('dialog[open], [role="menu"], .mf-monthpop')) return
   const action = shortcutFor(e)
   if (!action) return
   e.preventDefault()
@@ -50,7 +50,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
     <header class="topbar shell-desktop">
       <span class="mark" aria-hidden="true">MF</span>
       <span class="appname">Mes Finances</span>
-      <MonthPicker v-if="showMonth" :label="label" :next-disabled="!canNext" @prev="prev" @next="next" />
+      <MonthPicker v-if="showMonth" :label="label" :month="month" :current="currentMonth" :allow-future="allowFuture" :next-disabled="!canNext" @prev="prev" @next="next" @select="goTo" />
       <span class="spacer" />
       <!-- Actions propres à la feuille (Budget : « Copier sur décembre »). -->
       <div id="topbar-actions" class="topbar-actions" />
@@ -69,7 +69,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
     <!-- Mobile -->
     <header class="phone-head shell-mobile">
       <span class="shell__brand"><span class="mark" aria-hidden="true">MF</span><span class="appname">Mes Finances</span></span>
-      <MonthPicker v-if="showMonth" class="shell__month" :label="shortLabel" :next-disabled="!canNext" @prev="prev" @next="next" />
+      <MonthPicker v-if="showMonth" class="shell__month" :label="shortLabel" :month="month" :current="currentMonth" :allow-future="allowFuture" :next-disabled="!canNext" @prev="prev" @next="next" @select="goTo" />
     </header>
 
     <main class="content">

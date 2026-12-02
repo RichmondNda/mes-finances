@@ -109,6 +109,18 @@ export function useFinance() {
 
   const userId = () => pb.authStore.record!.id
 
+  type Batch = ReturnType<typeof pb.createBatch>
+  /** Envoie des écritures par lots de 200 au plus (limite du serveur), dans l'ordre ; renvoie tous les résultats. */
+  async function sendInChunks(ops: ((b: Batch) => void)[]) {
+    const results: { status: number, body: unknown }[] = []
+    for (let i = 0; i < ops.length; i += 200) {
+      const batch = pb.createBatch()
+      for (const op of ops.slice(i, i + 200)) op(batch)
+      results.push(...await batch.send())
+    }
+    return results
+  }
+
   async function createTransaction(data: NewTransaction, id?: string) {
     const rec = await pb.collection('transactions').create({ ...data, user: userId(), ...(id ? { id } : {}) })
     apply('transactions', 'create', rec)
@@ -232,6 +244,60 @@ export function useFinance() {
     state.value.syncedAt = Date.now()
   }
 
+  async function updateGroup(id: string, data: Partial<Pick<CategoryGroupRecord, 'color' | 'name'>>) {
+    const rec = await pb.collection('category_groups').update(id, data)
+    apply('groups', 'update', rec)
+    return rec
+  }
+
+  /**
+   * Supprime une ligne avec ses opérations, ses prévus et ses relevés de valeur, en un seul lot
+   * (tout ou rien). Renvoie leur copie pour pouvoir tout restaurer (Annuler).
+   */
+  async function deleteLine(id: string) {
+    const category = state.value.categories.find((c) => c.id === id)
+    if (!category) return null
+    const removed = {
+      category: { ...category },
+      transactions: state.value.transactions.filter((t) => t.category === id).map((t) => ({ ...t })),
+      budgets: state.value.budgets.filter((b) => b.category === id).map((b) => ({ ...b })),
+      snapshots: state.value.snapshots.filter((s) => s.category === id).map((s) => ({ ...s })),
+    }
+    // Ce qui référence la ligne d'abord, la ligne en dernier ; par lots de 200 écritures (limite du serveur).
+    await sendInChunks([
+      ...removed.transactions.map((t) => (b: Batch) => b.collection('transactions').delete(t.id)),
+      ...removed.budgets.map((x) => (b: Batch) => b.collection('budgets').delete(x.id)),
+      ...removed.snapshots.map((x) => (b: Batch) => b.collection('investment_snapshots').delete(x.id)),
+      (b: Batch) => b.collection('categories').delete(id),
+    ])
+    for (const t of removed.transactions) apply('transactions', 'delete', t)
+    for (const b of removed.budgets) apply('budgets', 'delete', b)
+    for (const s of removed.snapshots) apply('snapshots', 'delete', s)
+    apply('categories', 'delete', category)
+    return removed
+  }
+
+  /** Recrée une ligne supprimée et tout ce qui la référençait, avec les identifiants d'origine. */
+  async function restoreLine(removed: NonNullable<Awaited<ReturnType<typeof deleteLine>>>) {
+    const user = userId()
+    const c = removed.category
+    const results = await sendInChunks([
+      (b: Batch) => b.collection('categories').create({ id: c.id, user, group: c.group, name: c.name, color: c.color, order: c.order, archived: c.archived, goal: c.goal }),
+      ...removed.budgets.map((x) => (b: Batch) => b.collection('budgets').create({ id: x.id, user, category: x.category, month: x.month, amount: x.amount })),
+      ...removed.snapshots.map((x) => (b: Batch) => b.collection('investment_snapshots').create({ id: x.id, user, category: x.category, date: x.date, value: x.value })),
+      ...removed.transactions.map((t) => (b: Batch) => b.collection('transactions').create({
+        id: t.id, user, category: t.category, date: t.date, amount: t.amount,
+        label: t.label, note: t.note, source: t.source, withdrawal: t.withdrawal, unplanned: t.unplanned,
+      })),
+    ])
+    const [cat, ...rest] = results.map((r) => r.body)
+    apply('categories', 'create', cat as CategoryRecord)
+    let k = 0
+    for (const _ of removed.budgets) apply('budgets', 'create', rest[k++] as BudgetRecord)
+    for (const _ of removed.snapshots) apply('snapshots', 'create', rest[k++] as InvestmentSnapshotRecord)
+    for (const _ of removed.transactions) apply('transactions', 'create', rest[k++] as TransactionRecord)
+  }
+
   async function deleteCategory(id: string) {
     await pb.collection('categories').delete(id)
     const c = state.value.categories.find((x) => x.id === id)
@@ -246,6 +312,9 @@ export function useFinance() {
     createCategory,
     updateCategories,
     deleteCategory,
+    updateGroup,
+    deleteLine,
+    restoreLine,
     saveValuation,
     runImport,
     createTransaction,

@@ -220,3 +220,31 @@ describe('retrait d’épargne et imprévu', () => {
     expect(rec.unplanned).toBe(true)
   })
 })
+
+describe('couleur des groupes et suppression d’une ligne', () => {
+  it('un groupe accepte une couleur du design system, vide par défaut', async () => {
+    const g = await alice.collection('category_groups').create({ user: ids.users, name: 'Projets', kind: 'variable', order: 9 })
+    expect(g.color).toBe('')
+    const colored = await alice.collection('category_groups').update(g.id, { color: 'chart-6' })
+    expect(colored.color).toBe('chart-6')
+    await expectRefused(alice.collection('category_groups').update(g.id, { color: '#ff0000' }))
+    await expectRefused(bob.collection('category_groups').update(g.id, { color: 'chart-2' }))
+  })
+
+  it('une ligne se supprime en un lot avec ses opérations, prévus et relevés', async () => {
+    const me = ids.users
+    const c = await alice.collection('categories').create({ user: me, group: ids.category_groups, name: 'À supprimer', color: 'chart-4', order: 50, archived: true })
+    const t = await alice.collection('transactions').create({ user: me, category: c.id, date: '2026-10-03 12:00:00.000Z', amount: 1200, source: 'manual' })
+    const b = await alice.collection('budgets').create({ user: me, category: c.id, month: '2026-10', amount: 5000 })
+    const s = await alice.collection('investment_snapshots').create({ user: me, category: c.id, date: '2026-10-31 12:00:00.000Z', value: 100 })
+    // Sans supprimer d'abord ce qui la référence, la ligne ne peut pas partir.
+    await expectRefused(alice.collection('categories').delete(c.id))
+    const batch = alice.createBatch()
+    batch.collection('transactions').delete(t.id)
+    batch.collection('budgets').delete(b.id)
+    batch.collection('investment_snapshots').delete(s.id)
+    batch.collection('categories').delete(c.id)
+    await batch.send()
+    await expectRefused(alice.collection('categories').getOne(c.id))
+  })
+})
