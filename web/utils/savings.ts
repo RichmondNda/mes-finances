@@ -7,13 +7,13 @@
  */
 import type { FormulaPart } from '~/components/FormulaBar.vue'
 import type { BudgetRecord, CategoryGroupRecord, CategoryRecord, ChartColor, InvestmentSnapshotRecord, TransactionRecord } from '~/types/pocketbase'
-import { monthSummary, type BudgetData } from './budget'
+import { monthSummary, signedAmount, type BudgetData } from './budget'
 import { dateDay, monthBounds, monthLabel, monthName, monthNameShort, rolling12, type MonthKey } from './dates'
 import { formatEur, formatPct } from './money'
 
 type GroupLike = Pick<CategoryGroupRecord, 'id' | 'kind'>
 type SavingCat = Pick<CategoryRecord, 'id' | 'group' | 'name' | 'color' | 'order' | 'archived'> & Partial<Pick<CategoryRecord, 'goal'>>
-type TxLike = Pick<TransactionRecord, 'category' | 'date' | 'amount'>
+type TxLike = Pick<TransactionRecord, 'category' | 'date' | 'amount'> & Partial<Pick<TransactionRecord, 'withdrawal'>>
 type SnapshotLike = Pick<InvestmentSnapshotRecord, 'category' | 'date' | 'value'>
 
 export interface SavingsData {
@@ -83,10 +83,10 @@ export function savingsAt(data: SavingsData, day: string): SavingsSummary {
   for (const t of data.transactions) {
     const d = dateDay(t.date)
     if (d > day) continue
-    paid[t.category] = (paid[t.category] ?? 0) + t.amount
+    paid[t.category] = (paid[t.category] ?? 0) + signedAmount(t)
     count[t.category] = (count[t.category] ?? 0) + 1
     const snap = latest[t.category]
-    if (snap && d > dateDay(snap.date)) since[t.category] = (since[t.category] ?? 0) + t.amount
+    if (snap && d > dateDay(snap.date)) since[t.category] = (since[t.category] ?? 0) + signedAmount(t)
   }
 
   const rows: SavingRow[] = []

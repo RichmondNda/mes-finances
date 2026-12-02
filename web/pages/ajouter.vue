@@ -4,7 +4,8 @@
 // la page reste ouverte et vide pour enchaîner une autre saisie.
 import TransactionForm, { type FormInitial } from '~/components/TransactionForm.vue'
 import { todayKey } from '~/utils/dates'
-import { rowNumberForNew, transactionsOfMonth, type Sens } from '~/utils/transactions'
+import { kindByCategory } from '~/utils/budget'
+import { rowNumberForNew, sensOf, transactionsOfMonth, type Sens } from '~/utils/transactions'
 import type { DraftPayload } from '~/composables/useTransactions'
 
 definePageMeta({ sheet: 'Nouvelle opération', layout: 'plain', month: false })
@@ -14,12 +15,27 @@ const actions = useTransactionActions()
 const { startDay } = useMonth()
 const { ask } = useConfirm()
 const router = useRouter()
+const route = useRoute()
 
-const blank = (sens: Sens = 'out'): FormInitial => ({ sens, amountText: '', category: null, day: todayKey(), label: '' })
+const blank = (sens: Sens = 'out'): FormInitial => ({ sens, amountText: '', category: null, day: todayKey(), label: '', unplanned: false })
 const initial = ref<FormInitial>(blank())
 const form = ref<InstanceType<typeof TransactionForm> | null>(null)
 const saving = ref(false)
 const key = ref(0)
+
+// Saisie depuis une cellule Réel du budget (?categorie=…) : la catégorie est choisie et le sens suit son groupe,
+// dès que les catégories sont chargées. Seulement pour la première saisie.
+const presetCategory = typeof route.query.categorie === 'string' ? route.query.categorie : null
+const presetDone = ref(!presetCategory)
+watch(() => kindByCategory(finance.state.value.groups, finance.state.value.categories), (kinds) => {
+  if (presetDone.value || !presetCategory) return
+  const kind = kinds[presetCategory]
+  if (!kind) return
+  presetDone.value = true
+  initial.value = { ...blank(sensOf(kind)), category: presetCategory }
+  key.value++
+  nextTick(() => form.value?.focusAmount())
+}, { immediate: true })
 
 const reference = computed(() => {
   const m = form.value?.month

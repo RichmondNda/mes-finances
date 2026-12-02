@@ -7,7 +7,7 @@ import TransactionForm, { type FormInitial } from './TransactionForm.vue'
 import { kindByCategory } from '~/utils/budget'
 import { dateDay, todayKey } from '~/utils/dates'
 import { formatEurInput } from '~/utils/money'
-import { rowNumberForNew, sensOf, transactionsOfMonth } from '~/utils/transactions'
+import { rowNumberForNew, sensOf, sensOfTransaction, transactionsOfMonth } from '~/utils/transactions'
 import type { DraftPayload } from '~/composables/useTransactions'
 
 const { editor, close } = useTransactionEditor()
@@ -24,11 +24,17 @@ const editing = computed(() => (editor.value.mode === 'edit' && editor.value.id
   ? finance.state.value.transactions.find((t) => t.id === editor.value.id) ?? null
   : null))
 
+const kinds = computed(() => kindByCategory(finance.state.value.groups, finance.state.value.categories))
 const initial = computed<FormInitial>(() => {
   const t = editing.value
-  if (!t) return { sens: 'out', amountText: '', category: null, day: todayKey(), label: '' }
-  const kind = kindByCategory(finance.state.value.groups, finance.state.value.categories)[t.category]
-  return { sens: kind ? sensOf(kind) : 'out', amountText: formatEurInput(t.amount), category: t.category, day: dateDay(t.date), label: t.label }
+  if (!t) {
+    // Saisie depuis une cellule Réel : la catégorie est choisie, le sens suit son groupe.
+    const category = editor.value.category
+    const kind = category ? kinds.value[category] : undefined
+    return { sens: kind ? sensOf(kind) : 'out', amountText: '', category: kind ? category : null, day: todayKey(), label: '', unplanned: false }
+  }
+  const kind = kinds.value[t.category]
+  return { sens: sensOfTransaction(kind, t), amountText: formatEurInput(t.amount), category: t.category, day: dateDay(t.date), label: t.label, unplanned: t.unplanned ?? false }
 })
 
 const reference = computed(() => {

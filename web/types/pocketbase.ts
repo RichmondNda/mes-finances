@@ -50,6 +50,10 @@ export interface TransactionRecord extends Owned {
   label: string
   note: string
   source: TransactionSource
+  /** Retrait d'un support d'épargne (catégorie `saving` seulement) : vient en moins de l'épargne. */
+  withdrawal: boolean
+  /** Opération marquée « imprévu ». */
+  unplanned: boolean
 }
 
 export interface BudgetRecord extends Owned {

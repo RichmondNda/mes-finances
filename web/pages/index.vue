@@ -2,12 +2,13 @@
 // Feuille Accueil (maquettes Main.dc.html et Mobile-Accueil.dc.html) : « Où en suis-je ce mois-ci ? »
 // Cellules nommées et leurs variations (un clic affiche le calcul dans la barre de formule),
 // dépenses variables prévu / réel, dernières opérations, courbe du solde sur 12 mois, patrimoine.
-import { monthSummary } from '~/utils/budget'
+import { kindByCategory, monthSummary, unplannedSummary } from '~/utils/budget'
 import { monthLabel, monthName, monthNameShort } from '~/utils/dates'
 import {
   balanceAria, balanceCaption, balanceHeadline, balanceSeries, balanceSubtitle, changeCaption, countsByKind,
   homeAlerts, homeBudget, homeFormula, operationsCount, previousMonth, recentOperations, remaining,
   remainingCaption, roundEur, savingCaption, savingsSummary, syncedLabel, type HomeCell, type KpiCaption,
+  unplannedText,
 } from '~/utils/home'
 import { formatEur } from '~/utils/money'
 import { budgetSheet } from '~/utils/sheet'
@@ -35,6 +36,9 @@ const prev = computed(() => monthSummary(data.value, previousMonth(month.value),
 const sheet = computed(() => budgetSheet(data.value, month.value, startDay.value))
 const hb = computed(() => homeBudget(sheet.value))
 const alerts = computed(() => homeAlerts(hb.value))
+// Imprévus du mois : « 2 imprévus · 170,00 € », à côté des alertes.
+const unplanned = computed(() => unplannedText(unplannedSummary(
+  data.value.transactions, kindByCategory(data.value.groups, data.value.categories), month.value, startDay.value)))
 const left = computed(() => remaining(hb.value.variableTotal))
 const recent = computed(() => recentOperations(data.value, month.value, startDay.value))
 const savings = computed(() => savingsSummary(data.value, month.value, startDay.value))
@@ -120,8 +124,9 @@ const link = (path: string) => ({ path, query: query.value })
         <h1 class="pagetitle">{{ monthLabel(month) }}</h1>
         <span class="pagesub">{{ ready ? sub : 'Chargement…' }}</span>
       </div>
-      <div v-if="ready && alerts.length" class="home__alerts">
+      <div v-if="ready && (alerts.length || unplanned)" class="home__alerts">
         <span v-for="a in alerts" :key="a.categoryId" class="mf-badge" :class="a.state === 'over' ? 'mf-badge--negative' : 'mf-badge--warning'">{{ a.text }}</span>
+        <NuxtLink v-if="unplanned" to="/operations" class="mf-badge mf-badge--warning home__unplanned">{{ unplanned }}</NuxtLink>
       </div>
     </div>
 
@@ -329,6 +334,9 @@ const link = (path: string) => ({ path, query: query.value })
 
     <!-- Mobile -->
     <h1 class="visually-hidden shell-mobile">Accueil · {{ monthLabel(month) }}</h1>
+    <div v-if="ready && unplanned" class="home__alerts shell-mobile">
+      <NuxtLink to="/operations" class="mf-badge mf-badge--warning home__unplanned">{{ unplanned }}</NuxtLink>
+    </div>
     <div class="mf-kpis home__mkpis shell-mobile">
       <div class="mf-kpi mf-kpi--hero">
         <div class="mf-kpi__head"><span class="mf-kpi__label">Solde disponible</span><span class="mf-ref">Solde</span></div>
@@ -414,6 +422,8 @@ const link = (path: string) => ({ path, query: query.value })
 <style scoped>
 .home__head { display: flex; flex-direction: column; gap: 2px; }
 .home__alerts { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.home__unplanned { text-decoration: none; }
+.home__unplanned:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
 /* Quatre cellules sous le solde : en auto-fit, le solde (1 / -1) garderait des colonnes vides à droite. */
 .home__kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (max-width: 1023px) { .home__kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

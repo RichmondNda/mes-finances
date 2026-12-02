@@ -77,7 +77,7 @@ Navigation : onglets de feuille en bas de l'écran sur bureau (SheetTabs) ; barr
 | `users` (auth) | `email`, `password`, `currency` (texte, `EUR`), `month_start_day` (nombre de 1 à 28, 1), `comfort_threshold` (nombre en centimes, 10000), `theme` (select : `system`, `light`, `dark`), `saving_rate_goal` (objectif de taux d'épargne en %, de 0 à 100, 30). Les valeurs par défaut sont posées à la création par `pocketbase/pb_hooks/users_defaults.pb.js`. |
 | `category_groups` | `user` (relation users), `name`, `kind` (select : `income`, `fixed`, `variable`, `saving`), `order` (nombre) |
 | `categories` | `user`, `group` (relation), `name`, `color` (select : `chart-1` à `chart-8`), `order`, `archived` (bool), `goal` (nombre en centimes, facultatif ; pour l'épargne) |
-| `transactions` | `user`, `category` (relation), `date` (date), `amount` (entier, centimes, > 0), `label` (texte, facultatif), `note` (texte, facultatif), `source` (select : `manual`, `import`) ; `created` et `updated` automatiques |
+| `transactions` | `user`, `category` (relation), `date` (date), `amount` (entier, centimes, > 0), `label` (texte, facultatif), `note` (texte, facultatif), `source` (select : `manual`, `import`), `withdrawal` (bool : retrait d'un support d'épargne, catégorie `saving` seulement), `unplanned` (bool : opération imprévue) ; `created` et `updated` automatiques |
 | `budgets` | `user`, `category` (relation), `month` (texte `AAAA-MM`), `amount` (entier, centimes, ≥ 0) ; **index unique** (`user`, `category`, `month`) |
 | `investment_snapshots` | `user`, `category` (relation, groupe `saving`), `date`, `value` (entier, centimes) |
 
@@ -90,13 +90,16 @@ Règles d'accès (migrations `pocketbase/pb_migrations/`, vérifiées par `web/t
 Règles :
 - Le sens d'un montant dépend de `category_groups.kind` : `income` en entrée ; `fixed`, `variable` et `saving` en sortie du solde disponible.
 - Un versement d'épargne est une transaction d'une catégorie `saving` : il réduit le solde disponible et augmente le patrimoine.
+- Un retrait d'épargne (Livret A en cas d'urgence…) est une transaction d'une catégorie `saving` avec `withdrawal = true`. Son montant reste positif en base ; il vient **en moins** du réel de la catégorie (qui peut devenir négatif), donc il compte contre le prévu, réduit l'épargne nette du mois, remonte le solde disponible et réduit la valeur du support. Les règles d'accès refusent un retrait sur une catégorie qui n'est pas de l'épargne.
+- Toute opération peut être marquée « imprévu » (`unplanned`). Le total des imprévus du mois (dépenses et versements marqués, hors revenus et retraits) s'affiche sur l'Accueil et dans la synthèse du Budget ; les lignes marquées portent un badge « Imprévu » dans la grille des opérations.
+- Le réel peut dépasser le prévu sans limite. Dans le Budget, Entrée ou double-clic (appui sur mobile) sur une cellule Réel ouvre la saisie d'une opération de cette catégorie.
 - Une catégorie déjà utilisée ne se supprime pas, elle s'archive.
-- Valeur d'un support d'épargne = dernier snapshot + versements postérieurs à ce snapshot ; à défaut de snapshot, total versé. L'objectif (`goal`) d'un support se saisit dans le panneau « Mettre à jour une valeur » de la page Épargne.
+- Valeur d'un support d'épargne = dernier snapshot + versements − retraits postérieurs à ce snapshot ; à défaut de snapshot, total versé. L'objectif (`goal`) d'un support se saisit dans le panneau « Mettre à jour une valeur » de la page Épargne.
 
 ## Calculs (fonctions pures dans `utils/budget.ts`, testées)
 
-- `realByCategory(transactions, month)` → centimes par catégorie.
-- `monthSummary(month)` → revenus, dépenses (fixes + variables), épargne, **solde = revenus − dépenses − épargne**, taux d'épargne = épargne / revenus.
+- `realByCategory(transactions, month)` → centimes par catégorie (retraits en moins, via `signedAmount`).
+- `monthSummary(month)` → revenus, dépenses (fixes + variables), épargne nette (versements − retraits), **solde = revenus − dépenses − épargne**, taux d'épargne = épargne / revenus.
 - `consumption(plan, real)` → pourcentage et état : `normal` (< 90 %), `warn` (90 à 100 %), `over` (> 100 %). L'état ne s'applique qu'aux dépenses variables.
 - `gap(kind, plan, real)` → écart favorable positif : `real − plan` pour un revenu, `plan − real` sinon.
 - `rolling12(endMonth)` → les 12 mois glissants pour l'Historique.

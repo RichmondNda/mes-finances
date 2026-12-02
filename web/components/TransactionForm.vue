@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Formulaire d'une opération (saisie rapide et modification) : sens, montant en premier,
 // catégorie (récentes d'abord), date (aujourd'hui par défaut), libellé facultatif,
-// et aperçu en direct de l'effet sur le budget de la catégorie.
+// marque « imprévu », et aperçu en direct de l'effet sur le budget de la catégorie.
 import { computed, reactive, ref, watch } from 'vue'
 import AmountInput from './AmountInput.vue'
 import AppTabs from './AppTabs.vue'
@@ -10,7 +10,7 @@ import type { BudgetRecord, CategoryGroupRecord, CategoryRecord, TransactionReco
 import { kindByCategory, planByCategory, realByCategory } from '~/utils/budget'
 import { monthName, monthOfDate } from '~/utils/dates'
 import { parseEur } from '~/utils/money'
-import { categoriesForSens, previewText, validateDraft, type DraftErrors, type Sens } from '~/utils/transactions'
+import { categoriesForSens, kindAccepts, previewText, validateDraft, type DraftErrors, type Sens } from '~/utils/transactions'
 import type { DraftPayload } from '~/composables/useTransactions'
 
 export interface FormInitial {
@@ -19,6 +19,8 @@ export interface FormInitial {
   category: string | null
   day: string
   label: string
+  /** Opération marquée « imprévu ». */
+  unplanned: boolean
 }
 
 const props = defineProps<{
@@ -40,7 +42,13 @@ const form = reactive<FormInitial>({ ...props.initial })
 const errors = ref<DraftErrors>({})
 const amountInput = ref<InstanceType<typeof AmountInput> | null>(null)
 
-const SENS_OPTIONS = [{ value: 'out' as Sens, label: 'Dépense' }, { value: 'in' as Sens, label: 'Revenu' }]
+const SENS_OPTIONS = [
+  { value: 'out' as Sens, label: 'Dépense' },
+  { value: 'in' as Sens, label: 'Revenu' },
+  { value: 'withdraw' as Sens, label: 'Retrait' },
+]
+// Signe affiché devant le montant : un retrait revient sur le solde disponible.
+const amountSens = computed(() => (form.sens === 'out' ? 'out' : 'in'))
 
 const others = computed(() => props.transactions.filter((t) => t.id !== props.editingId))
 const options = computed(() => {
@@ -49,7 +57,7 @@ const options = computed(() => {
   if (form.category && !list.some((c) => c.id === form.category)) {
     const c = props.categories.find((x) => x.id === form.category)
     const kind = c ? kindByCategory(props.groups, [c])[c.id] : undefined
-    if (c && kind && (kind === 'income') === (form.sens === 'in')) list.unshift({ id: c.id, name: c.name, color: c.color, kind })
+    if (c && kind && kindAccepts(kind, form.sens)) list.unshift({ id: c.id, name: c.name, color: c.color, kind })
   }
   return list
 })
@@ -72,7 +80,8 @@ const preview = computed(() => {
   if (!selected.value || !month.value) return ''
   const real = realByCategory(others.value, month.value, props.startDay)[selected.value.id] ?? 0
   const plan = planByCategory(props.budgets, month.value)[selected.value.id] ?? 0
-  return previewText({ kind: selected.value.kind, plan, real, amount: amount.value !== null && amount.value > 0 ? amount.value : null })
+  const a = amount.value !== null && amount.value > 0 ? amount.value : null
+  return previewText({ kind: selected.value.kind, plan, real, amount: a !== null && form.sens === 'withdraw' ? -a : a })
 })
 
 const dirty = computed(() => (Object.keys(props.initial) as (keyof FormInitial)[]).some((k) =>
@@ -83,7 +92,10 @@ function submit() {
   errors.value = validateDraft({ amount: amount.value, category: form.category, day: form.day, label: form.label }, form.amountText)
   if (errors.value.amount) return amountInput.value?.focus()
   if (errors.value.category || errors.value.day) return
-  emit('submit', { category: form.category!, day: form.day, amount: amount.value!, label: form.label }, form.sens)
+  emit('submit', {
+    category: form.category!, day: form.day, amount: amount.value!, label: form.label,
+    withdrawal: form.sens === 'withdraw', unplanned: form.unplanned,
+  }, form.sens)
 }
 
 function reset(next: FormInitial) {
@@ -98,7 +110,7 @@ defineExpose({ submit, dirty, reset, focusAmount: () => amountInput.value?.focus
   <form class="txform" :class="{ 'txform--large': large }" novalidate @submit.prevent="submit">
     <AppTabs v-model="form.sens" class="txform__sens" :options="SENS_OPTIONS" label="Sens de l'opération" />
 
-    <AmountInput :id="`${id}-amount`" ref="amountInput" v-model="form.amountText" :sens="form.sens" :error="errors.amount" />
+    <AmountInput :id="`${id}-amount`" ref="amountInput" v-model="form.amountText" :sens="amountSens" :error="errors.amount" />
 
     <CategoryChips :id="`${id}-category`" v-model="form.category" :options="options" :error="errors.category" />
 
@@ -123,6 +135,20 @@ defineExpose({ submit, dirty, reset, focusAmount: () => amountInput.value?.focus
       </div>
     </div>
 
+    <div class="txform__flag">
+      <button
+        :id="`${id}-unplanned`"
+        type="button"
+        class="mf-chip"
+        :aria-pressed="form.unplanned ? 'true' : 'false'"
+        :aria-describedby="`${id}-unplanned-help`"
+        @click="form.unplanned = !form.unplanned"
+      >
+        Imprévu
+      </button>
+      <span :id="`${id}-unplanned-help`" class="mf-field__help">Marque une opération que vous n’aviez pas prévue.</span>
+    </div>
+
     <div v-if="preview" class="txform__preview" aria-live="polite">
       <span class="mf-muted">Après cette opération<template v-if="month"> · {{ monthName(month) }}</template></span>
       <span class="mf-num"><b>{{ selected?.name }}</b> · {{ preview }}</span>
@@ -137,7 +163,12 @@ defineExpose({ submit, dirty, reset, focusAmount: () => amountInput.value?.focus
 .txform { display: flex; flex-direction: column; gap: var(--space-4); }
 .txform__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
 .txform__sens { align-self: flex-start; }
-.txform--large .txform__sens { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-self: stretch; }
+.txform--large .txform__sens { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-self: stretch; }
+.txform__flag { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+@media (max-width: 767px) {
+  /* Cible tactile de 44 px. */
+  .txform__flag .mf-chip { height: var(--control-height); }
+}
 .txform--large .txform__sens :deep(.mf-tab) { height: var(--control-height); }
 .txform__preview {
   display: flex;

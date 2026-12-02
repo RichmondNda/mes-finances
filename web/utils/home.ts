@@ -4,7 +4,7 @@
  * Fonctions pures, montants en centimes.
  */
 import type { CategoryGroupRecord, CategoryRecord, ChartColor, GroupKind, TransactionRecord } from '~/types/pocketbase'
-import { monthSummary, type BudgetData, type MonthSummary } from './budget'
+import { balanceEffect, monthSummary, type BudgetData, type MonthSummary, type UnplannedSummary } from './budget'
 import type { FormulaPart } from '~/components/FormulaBar.vue'
 import { addMonths, dateDay, monthLabel, monthName, monthNameShort, monthOfDate, rolling12, type MonthKey } from './dates'
 import { formatEur, formatPct } from './money'
@@ -119,9 +119,19 @@ export function homeAlerts(budget: HomeBudget): HomeAlert[] {
   return out
 }
 
+/**
+ * Texte des imprévus du mois : « 2 imprévus · 170,00 € » (total des sorties imprévues),
+ * « 1 imprévu » quand il n'y a qu'un revenu ou un retrait ; vide sans imprévu.
+ */
+export function unplannedText(u: UnplannedSummary): string {
+  if (u.count === 0) return ''
+  const n = `${u.count} ${u.count > 1 ? 'imprévus' : 'imprévu'}`
+  return u.total > 0 ? `${n} · ${formatEur(u.total)}` : n
+}
+
 // Dernières opérations -----------------------------------------------------------------------
 
-type TxLike = Pick<TransactionRecord, 'id' | 'category' | 'date' | 'amount' | 'label' | 'created'>
+type TxLike = Pick<TransactionRecord, 'id' | 'category' | 'date' | 'amount' | 'label' | 'created'> & Partial<Pick<TransactionRecord, 'withdrawal'>>
 type CatLike = Pick<CategoryRecord, 'id' | 'group' | 'name' | 'color'>
 type GroupLike = Pick<CategoryGroupRecord, 'id' | 'kind'>
 
@@ -132,7 +142,7 @@ export interface RecentOperation {
   label: string
   categoryName: string
   color: ChartColor
-  /** Signé : positif pour un revenu, négatif pour une dépense ou un versement d'épargne. */
+  /** Signé : positif pour un revenu ou un retrait d'épargne, négatif pour une dépense ou un versement. */
   amount: number
 }
 
@@ -146,7 +156,6 @@ export function recentOperations(
   const kinds = new Map(data.groups.map((g) => [g.id, g.kind]))
   const items = ofMonth.slice(0, limit).map((t, i) => {
     const c = cats.get(t.category)
-    const income = c ? kinds.get(c.group) === 'income' : false
     return {
       id: t.id,
       n: i + 1,
@@ -154,7 +163,7 @@ export function recentOperations(
       label: t.label || c?.name || '',
       categoryName: c?.name ?? 'Catégorie supprimée',
       color: c?.color ?? 'chart-8',
-      amount: income ? t.amount : -t.amount,
+      amount: balanceEffect(c ? kinds.get(c.group) : undefined, t),
     }
   })
   return { items, count: ofMonth.length }

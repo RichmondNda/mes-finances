@@ -44,7 +44,7 @@ beforeAll(async () => {
 
   Object.assign(ids, {
     category_groups: group.id, categories: category.id, transactions: tx.id,
-    budgets: budget.id, investment_snapshots: snap.id, users: me,
+    budgets: budget.id, investment_snapshots: snap.id, users: me, livret: livret.id,
   })
 }, 30_000)
 
@@ -183,5 +183,40 @@ describe('règles sur les montants', () => {
 
   it('refuse un mois mal formé', async () => {
     await expectRefused(alice.collection('budgets').create({ user: ids.users, category: ids.categories, month: '2026-13', amount: 1000 }))
+  })
+})
+
+describe('retrait d’épargne et imprévu', () => {
+  const base = () => ({ user: ids.users, date: '2026-11-29 12:00:00.000Z', amount: 30000, label: 'Retrait urgence', source: 'manual' })
+
+  it('accepte un retrait sur une catégorie d’épargne, avec la marque « imprévu »', async () => {
+    const rec = await alice.collection('transactions').create({ ...base(), category: ids.livret, withdrawal: true, unplanned: true })
+    expect(rec.withdrawal).toBe(true)
+    expect(rec.unplanned).toBe(true)
+    expect(rec.amount).toBe(30000)
+  })
+
+  it('une opération sans ces champs vaut versement, non imprévu', async () => {
+    const rec = await alice.collection('transactions').create({ ...base(), category: ids.livret })
+    expect(rec.withdrawal).toBe(false)
+    expect(rec.unplanned).toBe(false)
+  })
+
+  it('refuse un retrait sur une catégorie qui n’est pas de l’épargne', async () => {
+    await expectRefused(alice.collection('transactions').create({ ...base(), category: ids.categories, withdrawal: true }))
+  })
+
+  it('refuse de passer en retrait une dépense, ou de déplacer un retrait hors de l’épargne', async () => {
+    await expectRefused(alice.collection('transactions').update(ids.transactions!, { withdrawal: true }))
+    const w = await alice.collection('transactions').create({ ...base(), category: ids.livret, withdrawal: true })
+    await expectRefused(alice.collection('transactions').update(w.id, { category: ids.categories, withdrawal: true }))
+    await expectRefused(alice.collection('transactions').update(w.id, { category: ids.categories }))
+    const back = await alice.collection('transactions').update(w.id, { category: ids.categories, withdrawal: false })
+    expect(back.withdrawal).toBe(false)
+  })
+
+  it('accepte de marquer une dépense comme imprévue', async () => {
+    const rec = await alice.collection('transactions').update(ids.transactions!, { unplanned: true })
+    expect(rec.unplanned).toBe(true)
   })
 })

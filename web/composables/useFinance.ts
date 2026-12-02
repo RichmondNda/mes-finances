@@ -33,7 +33,7 @@ const COLLECTIONS: Record<ListKey, CollectionName> = {
 let loading: Promise<void> | null = null
 let unsubscribers: (() => Promise<void>)[] = []
 
-export type NewTransaction = Pick<TransactionRecord, 'category' | 'date' | 'amount' | 'label' | 'note' | 'source'>
+export type NewTransaction = Pick<TransactionRecord, 'category' | 'date' | 'amount' | 'label' | 'note' | 'source'> & Partial<Pick<TransactionRecord, 'withdrawal' | 'unplanned'>>
 export type NewCategory = Pick<CategoryRecord, 'group' | 'name' | 'color' | 'order'>
 export type CategoryChanges = Partial<Pick<CategoryRecord, 'name' | 'color' | 'order' | 'archived' | 'goal'>>
 
@@ -137,7 +137,7 @@ export function useFinance() {
     for (const t of records) {
       batch.collection('transactions').create({
         id: t.id, user: userId(), category: t.category, date: t.date, amount: t.amount,
-        label: t.label, note: t.note, source: t.source,
+        label: t.label, note: t.note, source: t.source, withdrawal: t.withdrawal, unplanned: t.unplanned,
       })
     }
     const results = await batch.send()

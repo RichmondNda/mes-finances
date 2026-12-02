@@ -3,7 +3,8 @@
 // prévu modifiable dans la cellule, formule de la cellule sélectionnée, « À surveiller »,
 // recopie sur le mois suivant et gestion des lignes (ajout, modification, ordre, archivage).
 //
-// Clavier : flèches (cellule), Entrée ou F2 (modifier le prévu ; un chiffre tapé commence la saisie),
+// Clavier : flèches (cellule), Entrée ou F2 (modifier le prévu ; un chiffre tapé commence la saisie ;
+// sur une cellule Réel, Entrée ou double-clic ajoute une opération de la catégorie),
 // Entrée (valider et descendre), Tab (valider et passer à droite), Échap (annuler), Suppr (prévu à zéro),
 // Alt + flèches (monter ou descendre la ligne), Maj + F10 ou touche Menu (menu de la ligne).
 import CategoryDialog, { type CategoryDialogRequest } from '~/components/CategoryDialog.vue'
@@ -11,6 +12,7 @@ import ContextMenu, { type MenuItem } from '~/components/ContextMenu.vue'
 import type { ChartColor } from '~/types/pocketbase'
 import { suggestColor } from '~/utils/categories'
 import { addMonths, monthName } from '~/utils/dates'
+import { kindByCategory, unplannedSummary } from '~/utils/budget'
 import { formatEur, formatEurInput, parseEur } from '~/utils/money'
 import { budgetSheet, watchList, type SheetRow } from '~/utils/sheet'
 import { MAX_AMOUNT } from '~/utils/transactions'
@@ -28,6 +30,9 @@ const status = computed(() => data.value.status)
 const sheet = computed(() => budgetSheet(data.value, month.value, startDay.value))
 const nextMonth = computed(() => addMonths(month.value, 1))
 const watch_ = computed(() => watchList(sheet.value, month.value, data.value.transactions, new Date(), startDay.value))
+const unplanned = computed(() => unplannedSummary(
+  data.value.transactions, kindByCategory(data.value.groups, data.value.categories), month.value, startDay.value))
+const { openQuickAddFor } = useQuickAdd()
 
 // Affichage : prévu et réel, prévu seul, écarts (lignes dont le réel s'écarte du prévu).
 type View = 'both' | 'plan' | 'gaps'
@@ -147,6 +152,7 @@ function onGridKey(ev: KeyboardEvent) {
   else if (ev.key === 'ArrowLeft' && r) select(rowKey(r), 'plan')
   else if (ev.key === 'ArrowRight' && r && showReal.value) select(rowKey(r), 'real')
   else if ((ev.key === 'Enter' || ev.key === 'F2') && line && col.value === 'plan') startEdit(line)
+  else if (ev.key === 'Enter' && line && col.value === 'real') openQuickAddFor(line.categoryId)
   else if ((ev.key === 'Delete' || ev.key === 'Backspace') && line && col.value === 'plan') actions.setPlan(line.categoryId, month.value, 0)
   else if ((ev.key === 'ContextMenu' || (ev.key === 'F10' && ev.shiftKey)) && line) {
     const rect = cellRefs.value[`${rowKey(line)}|${col.value}`]?.getBoundingClientRect()
@@ -158,9 +164,11 @@ function onGridKey(ev: KeyboardEvent) {
   ev.stopPropagation()
 }
 
-function onCellClick(r: SheetRow, c: Col) {
+function onCellClick(r: SheetRow, c: Col, ev?: MouseEvent) {
   if (editing.value && editing.value.key === rowKey(r) && c === 'plan') return
   select(rowKey(r), c)
+  // Écran tactile : un appui sur un réel ajoute directement une opération de la catégorie.
+  if (c === 'real' && r.type === 'line' && (ev as PointerEvent | undefined)?.pointerType === 'touch') openQuickAddFor(r.categoryId)
 }
 
 // Barre de formule
@@ -426,7 +434,9 @@ const addAfter = (r: SheetRow, i: number) => r.type === 'total' && view.value !=
                       :tabindex="tabStop === `${rowKey(r)}|real` ? 0 : -1"
                       :aria-selected="isSel(r, 'real') ? 'true' : undefined"
                       aria-readonly="true"
-                      @click="onCellClick(r, 'real')"
+                      :title="r.type === 'line' ? 'Entrée ou double-clic : ajouter une opération' : undefined"
+                      @click="onCellClick(r, 'real', $event)"
+                      @dblclick="r.type === 'line' && openQuickAddFor(r.categoryId)"
                       @focus="cursor?.key !== rowKey(r) || col !== 'real' ? select(rowKey(r), 'real', false) : undefined"
                     >
                       {{ formatEur(r.real) }}
@@ -447,7 +457,7 @@ const addAfter = (r: SheetRow, i: number) => r.type === 'total' && view.value !=
                         aria-valuemax="100"
                         :aria-valuetext="`${r.consumption.pct} %`"
                       >
-                        <div class="mf-databar__track"><div class="mf-databar__fill" :style="{ width: `${Math.min(r.consumption.pct, 100)}%` }" /></div>
+                        <div class="mf-databar__track"><div class="mf-databar__fill" :style="{ width: `${Math.max(0, Math.min(r.consumption.pct, 100))}%` }" /></div>
                         <span>{{ r.consumption.pct }} %</span>
                       </div>
                       <span v-else-if="r.real > 0 && r.kind === 'variable'" class="mf-badge mf-badge--negative">Sans prévu</span>
@@ -487,6 +497,14 @@ const addAfter = (r: SheetRow, i: number) => r.type === 'total' && view.value !=
           <template v-if="status === 'ready'">
             <span class="mf-kpi__value mf-num" :class="{ 'kpi--positive': sheet.balance.real > 0, 'kpi--negative': sheet.balance.real < 0 }">{{ formatEur(sheet.balance.real) }}</span>
             <span class="mf-kpi__delta" :class="{ 'mf-kpi__delta--up': delta > 0, 'mf-kpi__delta--down': delta < 0 }"><b>{{ signed(delta) }}</b> vs prévu</span>
+          </template>
+          <span v-else class="mf-skel" />
+        </div>
+        <div class="mf-kpi budget__kpi--wide">
+          <div class="mf-kpi__head"><span class="mf-kpi__label">Imprévus</span></div>
+          <template v-if="status === 'ready'">
+            <span class="mf-kpi__value mf-num" :class="{ 'mf-zero': unplanned.total === 0 }">{{ formatEur(unplanned.total) }}</span>
+            <span class="mf-kpi__delta">{{ unplanned.count === 0 ? 'Aucune opération marquée « imprévu »' : `${unplanned.count} ${unplanned.count > 1 ? 'opérations marquées' : 'opération marquée'} « imprévu »` }}</span>
           </template>
           <span v-else class="mf-skel" />
         </div>
@@ -531,6 +549,7 @@ const addAfter = (r: SheetRow, i: number) => r.type === 'total' && view.value !=
 .budget__main { flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-4); }
 .budget__aside { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-4); }
 .budget__kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.budget__kpi--wide { grid-column: 1 / -1; }
 .budget__consumed { width: 26%; }
 .budget__pct { display: block; text-align: right; }
 .budget__groupname { background: var(--surface-header); }

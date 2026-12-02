@@ -9,7 +9,7 @@ export { rolling12 } from './dates'
 
 type GroupLike = Pick<CategoryGroupRecord, 'id' | 'kind'>
 type CategoryLike = Pick<CategoryRecord, 'id' | 'group'>
-type TransactionLike = Pick<TransactionRecord, 'category' | 'date' | 'amount'>
+type TransactionLike = Pick<TransactionRecord, 'category' | 'date' | 'amount'> & Partial<Pick<TransactionRecord, 'withdrawal'>>
 type BudgetLike = Pick<BudgetRecord, 'category' | 'month' | 'amount'>
 
 /** Centimes par identifiant de catégorie. Une catégorie absente vaut 0. */
@@ -21,12 +21,25 @@ export interface BudgetData {
   transactions: TransactionLike[]
 }
 
-/** Réel du mois par catégorie : somme des opérations du mois budgétaire. */
+/**
+ * Montant d'une opération dans le réel de sa catégorie : positif, sauf un retrait d'épargne,
+ * qui vient en moins (le montant stocké, lui, reste positif).
+ */
+export function signedAmount(t: Pick<TransactionRecord, 'amount'> & Partial<Pick<TransactionRecord, 'withdrawal'>>): number {
+  return t.withdrawal ? -t.amount : t.amount
+}
+
+/** Effet d'une opération sur le solde disponible : un revenu ou un retrait d'épargne entre, le reste sort. */
+export function balanceEffect(kind: GroupKind | undefined, t: Pick<TransactionRecord, 'amount'> & Partial<Pick<TransactionRecord, 'withdrawal'>>): number {
+  return kind === 'income' || t.withdrawal ? t.amount : -t.amount
+}
+
+/** Réel du mois par catégorie : somme des opérations du mois budgétaire (retraits en moins). */
 export function realByCategory(transactions: TransactionLike[], month: MonthKey, startDay = 1): AmountsByCategory {
   const out: AmountsByCategory = {}
   for (const t of transactions) {
     if (monthOfDate(t.date, startDay) !== month) continue
-    out[t.category] = (out[t.category] ?? 0) + t.amount
+    out[t.category] = (out[t.category] ?? 0) + signedAmount(t)
   }
   return out
 }
@@ -58,6 +71,7 @@ export interface MonthSummary {
   variable: number
   /** Dépenses = fixes + variables. */
   expenses: number
+  /** Épargne nette : versements − retraits (peut être négative). */
   saving: number
   /** Solde = revenus − dépenses − épargne. */
   balance: number
@@ -108,7 +122,33 @@ export function consumption(plan: number, real: number, kind: GroupKind = 'varia
   return { pct, state: pct > 100 ? 'over' : pct >= 90 ? 'warn' : 'normal' }
 }
 
-/** Écart au prévu, positif quand il est favorable : réel − prévu pour un revenu, prévu − réel sinon. */
+/**
+ * Écart au prévu, positif quand il est favorable : réel − prévu pour un revenu ou une épargne
+ * (épargner moins que prévu, ou retirer, creuse l'écart), prévu − réel pour une dépense.
+ */
 export function gap(kind: GroupKind, plan: number, real: number): number {
-  return kind === 'income' ? real - plan : plan - real
+  return kind === 'income' || kind === 'saving' ? real - plan : plan - real
+}
+
+export interface UnplannedSummary {
+  /** Nombre d'opérations marquées « imprévu » dans le mois. */
+  count: number
+  /** Total des sorties imprévues : dépenses et versements d'épargne (ni revenus ni retraits). */
+  total: number
+}
+
+/** Imprévus du mois budgétaire. */
+export function unplannedSummary(
+  transactions: (TransactionLike & Partial<Pick<TransactionRecord, 'unplanned'>>)[],
+  kinds: Record<string, GroupKind>, month: MonthKey, startDay = 1,
+): UnplannedSummary {
+  let count = 0
+  let total = 0
+  for (const t of transactions) {
+    if (!t.unplanned || monthOfDate(t.date, startDay) !== month) continue
+    count++
+    const kind = kinds[t.category]
+    if (kind && kind !== 'income' && !t.withdrawal) total += t.amount
+  }
+  return { count, total }
 }

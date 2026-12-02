@@ -5,7 +5,7 @@
 // clic droit : menu contextuel. Sur un écran tactile, un appui ouvre l'édition.
 import ContextMenu, { type MenuItem } from '~/components/ContextMenu.vue'
 import type { TransactionRecord } from '~/types/pocketbase'
-import { kindByCategory, monthSummary } from '~/utils/budget'
+import { balanceEffect, kindByCategory, monthSummary } from '~/utils/budget'
 import { monthName } from '~/utils/dates'
 import { formatEur } from '~/utils/money'
 import { describeRows, sensOf, shortDate, transactionsOfMonth } from '~/utils/transactions'
@@ -31,7 +31,8 @@ const anchor = ref<string | null>(null)
 const rowEls = ref<Record<string, HTMLTableRowElement>>({})
 
 const isIn = (t: TransactionRecord) => sensOf(kinds.value[t.category] ?? 'variable') === 'in'
-const signed = (t: TransactionRecord) => (isIn(t) ? t.amount : -t.amount)
+// Effet sur le solde disponible : un retrait d'épargne revient en « + », sans passer en couleur de revenu.
+const signed = (t: TransactionRecord) => balanceEffect(kinds.value[t.category], t)
 const rowNumber = (id: string) => rows.value.findIndex((r) => r.id === id) + 1
 
 // Changement de mois : la sélection repart de zéro.
@@ -174,7 +175,7 @@ function updateFormula() {
     const t = sel[0]!
     setFormula({
       name: `D${rowNumber(t.id)}`,
-      parts: [`= ${formatEur(signed(t), { signed: true })} · `, { term: categoryById.value.get(t.category)?.name ?? 'Catégorie supprimée' }, ` · ${t.label || 'sans libellé'} · ${shortDate(t.date)}`],
+      parts: [`= ${formatEur(signed(t), { signed: true })} · ${t.withdrawal ? 'retrait · ' : ''}`, { term: categoryById.value.get(t.category)?.name ?? 'Catégorie supprimée' }, ` · ${t.label || 'sans libellé'} · ${shortDate(t.date)}${t.unplanned ? ' · imprévu' : ''}`],
     })
   } else if (sel.length > 1) {
     const total = sel.reduce((s, t) => s + signed(t), 0)
@@ -253,7 +254,9 @@ const status = computed(() => data.value.status)
           >
             <td class="mf-rownum" :class="{ 'mf-active': selected.has(t.id) }">{{ i + 1 }}</td>
             <td class="mf-num mf-muted">{{ shortDate(t.date) }}</td>
-            <td class="mf-sticky-col">{{ t.label || '—' }}</td>
+            <td class="mf-sticky-col">
+              <span class="ops__label">{{ t.label || '—' }}<span v-if="t.withdrawal" class="mf-badge">Retrait</span><span v-if="t.unplanned" class="mf-badge mf-badge--warning">Imprévu</span></span>
+            </td>
             <td>
               <span class="mf-cat">
                 <span class="mf-cat__dot" :style="{ background: `var(--${categoryById.get(t.category)?.color ?? 'chart-8'})` }" />{{ categoryById.get(t.category)?.name ?? 'Catégorie supprimée' }}
@@ -273,6 +276,7 @@ const status = computed(() => data.value.status)
 .ops__head { display: flex; flex-direction: column; gap: var(--space-1); }
 .ops__error { justify-content: space-between; }
 .ops__row { cursor: default; }
+.ops__label { display: inline-flex; align-items: center; gap: var(--space-2); }
 .ops__row:focus { outline: none; }
 .ops__row:focus-visible td:first-child { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 .ops__skel--short { width: var(--space-12); }
